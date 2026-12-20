@@ -9,12 +9,16 @@ return new class extends Migration {
     {
         Schema::create('invoices', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('student_id')->constrained()->onDelete('cascade');
+            $table->foreignId('student_id')->constrained()->onDelete('restrict');
             $table->foreignId('fee_id')->constrained()->onDelete('restrict');
-            $table->enum('status', ['unpaid', 'partially_paid', 'paid', 'overdue'])->default('unpaid');
+            $table->enum('status', ['unpaid', 'partially_paid', 'paid', 'overdue', 'cancelled'])->default('unpaid');
             $table->date('issued_date');
             $table->date('due_date');
             $table->timestamps();
+
+            $table->index(['student_id', 'fee_id']);
+            $table->index(['status', 'due_date']);
+            $table->index('issued_date');
         });
     }
 

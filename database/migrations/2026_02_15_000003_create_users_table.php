@@ -19,6 +19,8 @@ return new class extends Migration {
             $table->enum('role', ['super_admin', 'university_admin', 'department_admin', 'staff_admin', 'student']);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
+
+            $table->index(['role', 'is_active']);
         });
     }
 
