@@ -2,8 +2,26 @@
 
 namespace App\Providers;
 
-use App\Models\{University, Department, Fee, Invoice, Payment, Scholarship, ScholarshipAward, User, AuditLog};
-use App\Policies\{UniversityPolicy, DepartmentPolicy, FeePolicy, InvoicePolicy, PaymentPolicy, ScholarshipPolicy, ScholarshipAwardPolicy, UserPolicy, AuditLogPolicy};
+use App\Models\AuditLog;
+use App\Models\Department;
+use App\Models\Fee;
+use App\Models\Invoice;
+use App\Models\Payment;
+use App\Models\Scholarship;
+use App\Models\ScholarshipAward;
+use App\Models\Student;
+use App\Models\University;
+use App\Models\User;
+use App\Policies\AuditLogPolicy;
+use App\Policies\DepartmentPolicy;
+use App\Policies\FeePolicy;
+use App\Policies\InvoicePolicy;
+use App\Policies\PaymentPolicy;
+use App\Policies\ScholarshipAwardPolicy;
+use App\Policies\ScholarshipPolicy;
+use App\Policies\StudentPolicy;
+use App\Policies\UniversityPolicy;
+use App\Policies\UserPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 
 class AuthServiceProvider extends ServiceProvider

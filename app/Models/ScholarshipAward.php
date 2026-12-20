@@ -22,13 +22,16 @@ class ScholarshipAward extends Model
         'reference',
     ];
 
-    protected $casts = [
-        'grant_date' => 'date',
-        'end_date' => 'date',
-        'paid_at' => 'date',
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'grant_date' => 'date',
+            'end_date' => 'date',
+            'paid_at' => 'date',
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
+        ];
+    }
 
     public function student(): BelongsTo
     {
