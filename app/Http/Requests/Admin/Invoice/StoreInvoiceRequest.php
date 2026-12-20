@@ -1,7 +1,9 @@
 <?php
+
 namespace App\Http\Requests\Admin\Invoice;
 
-use App\Models\{Student, Fee};
+use App\Models\Fee;
+use App\Models\Student;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 
@@ -9,36 +11,35 @@ class StoreInvoiceRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        /** @var \App\Models\User $user */
         $user = Auth::user();
 
-        if (!in_array($user->role, ['super_admin', 'university_admin', 'department_admin', 'staff_admin'])) {
+        if (! $user || ! $user->hasRole(['super_admin', 'university_admin', 'department_admin', 'staff_admin'])) {
             return false;
         }
 
-        if ($this->student_ids) {
-            foreach ($this->student_ids as $studentId) {
-                $student = Student::with('user')->find($studentId);
-                if (!$student) continue;
+        if (is_array($this->student_ids) && $this->student_ids !== []) {
+            $students = Student::with('user')->whereIn('id', $this->student_ids)->get();
 
-                if ($user->role === 'university_admin' && $student->user->university_id !== $user->university_id) {
+            foreach ($students as $student) {
+                if ($user->role === 'university_admin' && $student->user?->university_id !== $user->university_id) {
                     return false;
                 }
-                if (in_array($user->role, ['department_admin', 'staff_admin']) && $student->user->department_id !== $user->department_id) {
+
+                if ($user->hasRole(['department_admin', 'staff_admin']) && $student->user?->department_id !== $user->department_id) {
                     return false;
                 }
             }
         }
 
-        if ($this->fee_ids) {
-            foreach ($this->fee_ids as $feeId) {
-                $fee = Fee::with('department')->find($feeId);
-                if (!$fee) continue;
+        if (is_array($this->fee_ids) && $this->fee_ids !== []) {
+            $fees = Fee::with('department')->whereIn('id', $this->fee_ids)->get();
 
-                if ($user->role === 'university_admin' && $fee->department->university_id !== $user->university_id) {
+            foreach ($fees as $fee) {
+                if ($user->role === 'university_admin' && $fee->department?->university_id !== $user->university_id) {
                     return false;
                 }
-                if (in_array($user->role, ['department_admin', 'staff_admin']) && $fee->department_id !== $user->department_id) {
+
+                if ($user->hasRole(['department_admin', 'staff_admin']) && $fee->department_id !== $user->department_id) {
                     return false;
                 }
             }
@@ -50,12 +51,12 @@ class StoreInvoiceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'student_ids'   => 'required|array|min:1',
-            'student_ids.*' => 'required|exists:students,id',
-            'fee_ids'       => 'required|array|min:1',
-            'fee_ids.*'     => 'required|exists:fees,id',
-            'issued_date'   => 'required|date',
-            'due_date'      => 'required|date|after_or_equal:issued_date',
+            'student_ids' => ['required', 'array', 'min:1'],
+            'student_ids.*' => ['required', 'exists:students,id'],
+            'fee_ids' => ['required', 'array', 'min:1'],
+            'fee_ids.*' => ['required', 'exists:fees,id'],
+            'issued_date' => ['required', 'date'],
+            'due_date' => ['required', 'date', 'after_or_equal:issued_date'],
         ];
     }
 }

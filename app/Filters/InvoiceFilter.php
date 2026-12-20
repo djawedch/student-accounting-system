@@ -3,76 +3,40 @@
 namespace App\Filters;
 
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\Request;
 
-class InvoiceFilter
+class InvoiceFilter extends BaseFilter
 {
-    public function __construct(protected Request $request) {}
-
     public function apply(Builder $query): Builder
     {
-        return $query
-            ->when(
-                $this->request->filled('student'),
-                fn($q) =>
+        $query->when(
+            $this->request->filled('student'),
+            function (Builder $q): void {
+                $term = '%'.$this->escapeLike($this->request->input('student')).'%';
                 $q->whereHas(
                     'student.user',
-                    fn($u) =>
-                    $u->where('first_name', 'like', '%' . $this->request->student . '%')
-                        ->orWhere('last_name', 'like', '%' . $this->request->student . '%')
-                )
-            )
-            ->when(
-                $this->request->filled('fee'),
-                fn($q) =>
-                $q->whereHas(
-                    'fee',
-                    fn($f) =>
-                    $f->where('name', 'like', '%' . $this->request->fee . '%')
-                )
-            )
-            ->when(
-                $this->request->filled('status'),
-                fn($q) =>
-                $q->where('status', $this->request->status)
-            )
-            ->when(
-                $this->request->filled('issued_from'),
-                fn($q) =>
-                $q->whereDate('issued_date', '>=', $this->request->issued_from)
-            )
-            ->when(
-                $this->request->filled('issued_to'),
-                fn($q) =>
-                $q->whereDate('issued_date', '<=', $this->request->issued_to)
-            )
-            ->when(
-                $this->request->filled('due_from'),
-                fn($q) =>
-                $q->whereDate('due_date', '>=', $this->request->due_from)
-            )
-            ->when(
-                $this->request->filled('due_to'),
-                fn($q) =>
-                $q->whereDate('due_date', '<=', $this->request->due_to)
-            )
+                    fn (Builder $u) => $u->where('first_name', 'like', $term)
+                        ->orWhere('last_name', 'like', $term)
+                );
+            }
+        );
+
+        $this->whereHasLike($query, 'fee', 'name', 'fee');
+        $this->whereExact($query, 'status', 'status');
+        $this->whereDateFrom($query, 'issued_date', 'issued_from');
+        $this->whereDateTo($query, 'issued_date', 'issued_to');
+        $this->whereDateFrom($query, 'due_date', 'due_from');
+        $this->whereDateTo($query, 'due_date', 'due_to');
+
+        $query
             ->when(
                 $this->request->filled('amount_min'),
-                fn($q) =>
-                $q->whereHas(
-                    'fee',
-                    fn($f) =>
-                    $f->where('amount', '>=', $this->request->amount_min)
-                )
+                fn (Builder $q) => $q->whereHas('fee', fn (Builder $f) => $f->where('amount', '>=', $this->request->input('amount_min')))
             )
             ->when(
                 $this->request->filled('amount_max'),
-                fn($q) =>
-                $q->whereHas(
-                    'fee',
-                    fn($f) =>
-                    $f->where('amount', '<=', $this->request->amount_max)
-                )
+                fn (Builder $q) => $q->whereHas('fee', fn (Builder $f) => $f->where('amount', '<=', $this->request->input('amount_max')))
             );
+
+        return $query;
     }
 }

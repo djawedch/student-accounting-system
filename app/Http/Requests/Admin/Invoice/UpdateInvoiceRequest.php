@@ -14,7 +14,9 @@ class UpdateInvoiceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'due_date' => 'required|date|after_or_equal:today',
+            'status' => ['sometimes', 'in:unpaid,partially_paid,paid,overdue,cancelled'],
+            'issued_date' => ['sometimes', 'date'],
+            'due_date' => ['required', 'date', 'after_or_equal:today'],
         ];
     }
 }

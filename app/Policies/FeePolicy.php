@@ -2,13 +2,15 @@
 
 namespace App\Policies;
 
-use App\Models\{Department, User, Fee};
+use App\Models\Department;
+use App\Models\Fee;
+use App\Models\User;
 
 class FeePolicy
 {
     public function viewAny(User $user): bool
     {
-        return in_array($user->role, ['super_admin', 'university_admin', 'department_admin', 'staff_admin']);
+        return $user->hasRole(['super_admin', 'university_admin', 'department_admin', 'staff_admin']);
     }
 
     public function view(User $user, Fee $fee): bool
@@ -31,7 +33,7 @@ class FeePolicy
             return $department->university_id === $user->university_id;
         }
 
-        if (in_array($user->role, ['department_admin', 'staff_admin'])) {
+        if ($user->hasRole(['department_admin', 'staff_admin'])) {
             return $department->id === $user->department_id;
         }
 
@@ -55,10 +57,10 @@ class FeePolicy
         }
 
         if ($user->role === 'university_admin') {
-            return $fee->department->university_id === $user->university_id;
+            return $fee->department?->university_id === $user->university_id;
         }
 
-        if (in_array($user->role, ['department_admin', 'staff_admin'])) {
+        if ($user->hasRole(['department_admin', 'staff_admin'])) {
             return $fee->department_id === $user->department_id;
         }
 

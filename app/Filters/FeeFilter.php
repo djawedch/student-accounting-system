@@ -3,52 +3,21 @@
 namespace App\Filters;
 
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\Request;
 
-class FeeFilter
+class FeeFilter extends BaseFilter
 {
-    public function __construct(protected Request $request) {}
-
     public function apply(Builder $query): Builder
     {
-        return $query
-            ->when(
-                $this->request->filled('name'),
-                fn($q) =>
-                $q->where('name', 'like', '%' . $this->request->name . '%')
-            )
-            ->when(
-                $this->request->filled('department'),
-                fn($q) =>
-                $q->whereHas(
-                    'department',
-                    fn($d) =>
-                    $d->where('name', 'like', '%' . $this->request->department . '%')
-                )
-            )
-            ->when(
-                $this->request->filled('university'),
-                fn($q) =>
-                $q->whereHas(
-                    'department.university',
-                    fn($u) =>
-                    $u->where('name', 'like', '%' . $this->request->university . '%')
-                )
-            )
-            ->when(
-                $this->request->filled('amount_min'),
-                fn($q) =>
-                $q->where('amount', '>=', $this->request->amount_min)
-            )
-            ->when(
-                $this->request->filled('amount_max'),
-                fn($q) =>
-                $q->where('amount', '<=', $this->request->amount_max)
-            )
-            ->when(
-                $this->request->filled('academic_year'),
-                fn($q) =>
-                $q->where('academic_year', 'like', '%' . $this->request->academic_year . '%')
-            );
+        $this->whereLike($query, 'name', 'name');
+        $this->whereHasLike($query, 'department', 'name', 'department');
+        $this->whereHasLike($query, 'department.university', 'name', 'university');
+
+        $query
+            ->when($this->request->filled('amount_min'), fn (Builder $q) => $q->where('amount', '>=', $this->request->input('amount_min')))
+            ->when($this->request->filled('amount_max'), fn (Builder $q) => $q->where('amount', '<=', $this->request->input('amount_max')));
+
+        $this->whereLike($query, 'academic_year', 'academic_year');
+
+        return $query;
     }
 }
