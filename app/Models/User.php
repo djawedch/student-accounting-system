@@ -46,16 +46,18 @@ class User extends Authenticatable
             'university_admin' => 3,
             'department_admin' => 2,
             'staff_admin' => 1,
-            'student' => 0,
-            default => -1,
+            default => 0,
         };
     }
-    
+
     public function getRememberTokenName(): string
     {
         return '';
     }
 
+    /**
+     * @param  string|array<int, string>  $roles
+     */
     public function hasRole(string|array $roles): bool
     {
         return in_array($this->role, (array) $roles, true);
@@ -66,21 +68,33 @@ class User extends Authenticatable
         return trim("{$this->first_name} {$this->last_name}");
     }
 
+    /**
+     * @return BelongsTo<University, $this>
+     */
     public function university(): BelongsTo
     {
         return $this->belongsTo(University::class);
     }
 
+    /**
+     * @return BelongsTo<Department, $this>
+     */
     public function department(): BelongsTo
     {
         return $this->belongsTo(Department::class);
     }
 
+    /**
+     * @return HasOne<Student, $this>
+     */
     public function student(): HasOne
     {
         return $this->hasOne(Student::class);
     }
 
+    /**
+     * @return HasMany<AuditLog, $this>
+     */
     public function auditLogs(): HasMany
     {
         return $this->hasMany(AuditLog::class);

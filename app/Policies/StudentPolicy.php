@@ -14,9 +14,13 @@ class StudentPolicy
 
     public function view(User $user, User $student): bool
     {
-        if ($student->role !== 'student') return false;
+        if ($student->role !== 'student') {
+            return false;
+        }
 
-        if ($user->role === 'super_admin') return true;
+        if ($user->role === 'super_admin') {
+            return true;
+        }
 
         if ($user->role === 'university_admin') {
             return $student->university_id === $user->university_id;
@@ -36,18 +40,22 @@ class StudentPolicy
 
     public function update(User $user, User $student): bool
     {
-        if ($student->role !== 'student') return false;
-        
-        if ($user->role === 'super_admin') return true;
-        
+        if ($student->role !== 'student') {
+            return false;
+        }
+
+        if ($user->role === 'super_admin') {
+            return true;
+        }
+
         if ($user->role === 'university_admin') {
             return $student->university_id === $user->university_id;
         }
-        
+
         if (in_array($user->role, ['department_admin', 'staff_admin'])) {
             return $student->department_id === $user->department_id;
         }
-        
+
         return false;
     }
 

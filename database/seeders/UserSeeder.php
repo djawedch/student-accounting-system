@@ -1,8 +1,11 @@
 <?php
+
 namespace Database\Seeders;
 
+use App\Models\Department;
+use App\Models\University;
+use App\Models\User;
 use Illuminate\Database\Seeder;
-use App\Models\{University, Department, User};
 use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
@@ -24,7 +27,7 @@ class UserSeeder extends Seeder
             User::factory()->universityAdmin($university->id)->create([
                 'first_name' => 'Admin',
                 'last_name' => $university->name,
-                'email' => 'univadmin.' . $university->id . '@example.com',
+                'email' => 'univadmin.'.$university->id.'@example.com',
                 'password' => $password,
             ]);
 
@@ -35,7 +38,7 @@ class UserSeeder extends Seeder
                 User::factory()->departmentAdmin($department->id, $university->id)->create([
                     'first_name' => 'Dept',
                     'last_name' => $department->name,
-                    'email' => 'deptadmin.' . $department->id . '@example.com',
+                    'email' => 'deptadmin.'.$department->id.'@example.com',
                     'password' => $password,
                 ]);
 
@@ -43,14 +46,14 @@ class UserSeeder extends Seeder
                 User::factory()->staffAdmin($department->id, $university->id)->create([
                     'first_name' => 'Staff',
                     'last_name' => $department->name,
-                    'email' => 'staff.' . $department->id . '@example.com',
+                    'email' => 'staff.'.$department->id.'@example.com',
                     'password' => $password,
                 ]);
 
                 // 10 students per department
                 for ($i = 1; $i <= 10; $i++) {
                     User::factory()->student($department->id, $university->id)->create([
-                        'email' => 'student.' . $department->id . '.' . $i . '@example.com',
+                        'email' => 'student.'.$department->id.'.'.$i.'@example.com',
                         'password' => $password,
                     ]);
                 }

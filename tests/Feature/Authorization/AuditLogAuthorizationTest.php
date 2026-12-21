@@ -1,6 +1,8 @@
 <?php
 
-use App\Models\{University, Department, AuditLog, User};
+use App\Models\AuditLog;
+use App\Models\University;
+use App\Models\User;
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -15,6 +17,7 @@ function createAuditLogForUniversity(University $university): AuditLog
         'university_id' => $university->id,
         'role' => 'university_admin',
     ]);
+
     return AuditLog::factory()->create(['user_id' => $user->id]);
 }
 

@@ -84,10 +84,10 @@ class DashboardMetricsService
         ]);
 
         $student = $user->student;
-        $invoices = $student?->invoices ?? collect();
-        $awards = $student?->scholarshipAwards ?? collect();
+        $invoices = $student->invoices ?? collect();
+        $awards = $student->scholarshipAwards ?? collect();
 
-        $totalInvoiced = round((float) $invoices->sum(fn ($invoice) => (float) ($invoice->fee?->amount ?? 0)), 2);
+        $totalInvoiced = round((float) $invoices->sum(fn ($invoice) => (float) ($invoice->fee->amount ?? 0)), 2);
         $totalPaid = round((float) $invoices->sum(fn ($invoice) => $invoice->totalPaid()), 2);
 
         return [

@@ -1,6 +1,8 @@
 <?php
 
-use App\Models\{User, University, Department};
+use App\Models\Department;
+use App\Models\University;
+use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
@@ -9,6 +11,7 @@ function createUniWithDept(): array
 {
     $university = University::factory()->create();
     $department = createDepartment($university);
+
     return [$university, $department];
 }
 
@@ -318,7 +321,6 @@ test('student cannot create a university', function () {
     // Assert
     $response->assertStatus(403);
 });
-
 
 // ─── update ──────────────────────────────────────────────────────────────────
 

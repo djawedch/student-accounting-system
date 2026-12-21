@@ -1,6 +1,10 @@
 <?php
 
-use App\Models\{University, Department, Scholarship, ScholarshipAward, Student};
+use App\Models\Department;
+use App\Models\Scholarship;
+use App\Models\ScholarshipAward;
+use App\Models\Student;
+use App\Models\University;
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -9,6 +13,7 @@ function createScholarshipAward(Department $department, University $university):
     $studentUser = studentUser($department, $university);
     $student = Student::factory()->create(['user_id' => $studentUser->id]);
     $scholarship = Scholarship::factory()->create();
+
     return ScholarshipAward::factory()->create([
         'student_id' => $student->id,
         'scholarship_id' => $scholarship->id,

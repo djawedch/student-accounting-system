@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Requests\Admin\Department;
 
 use Illuminate\Foundation\Http\FormRequest;
@@ -41,7 +42,7 @@ class UpdateDepartmentRequest extends FormRequest
                 'string',
                 'max:255',
                 Rule::unique('departments')
-                    ->where(fn($query) => $query->where('university_id', $this->university_id))
+                    ->where(fn ($query) => $query->where('university_id', $this->university_id))
                     ->ignore($departmentId),
             ],
         ];

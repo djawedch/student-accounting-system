@@ -22,7 +22,7 @@ class UpdateUniversityRequest extends FormRequest
                 'string',
                 'max:255',
                 Rule::unique('universities')
-                    ->where(fn($query) => $query->where('city', $this->city))
+                    ->where(fn ($query) => $query->where('city', $this->city))
                     ->ignore($universityId),
             ],
             'city' => 'required|string|max:255',

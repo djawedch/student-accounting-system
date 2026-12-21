@@ -1,12 +1,12 @@
 <?php
 
-use App\Models\{Department, Student};
+use App\Models\Student;
 
 // ─── viewAny ────────────────────────────────────────────────────────────────
 
 test('super_admin can view students list', function () {
     $response = $this->actingAs(superAdmin())->get(route('admin.students.index'));
-    
+
     $response->assertStatus(200);
 });
 

@@ -2,7 +2,8 @@
 
 namespace App\Policies;
 
-use App\Models\{Department, User};
+use App\Models\Department;
+use App\Models\User;
 
 class DepartmentPolicy
 {

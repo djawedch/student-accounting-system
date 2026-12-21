@@ -21,16 +21,25 @@ class Department extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<University, $this>
+     */
     public function university(): BelongsTo
     {
         return $this->belongsTo(University::class);
     }
 
+    /**
+     * @return HasMany<User, $this>
+     */
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
     }
 
+    /**
+     * @return HasMany<Fee, $this>
+     */
     public function fees(): HasMany
     {
         return $this->hasMany(Fee::class);

@@ -6,7 +6,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property Carbon|null $issued_date
+ * @property Carbon|null $due_date
+ */
 class Invoice extends Model
 {
     use HasFactory;
@@ -29,16 +34,25 @@ class Invoice extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Student, $this>
+     */
     public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);
     }
 
+    /**
+     * @return BelongsTo<Fee, $this>
+     */
     public function fee(): BelongsTo
     {
         return $this->belongsTo(Fee::class);
     }
 
+    /**
+     * @return HasMany<Payment, $this>
+     */
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
@@ -55,7 +69,7 @@ class Invoice extends Model
 
     public function remainingAmount(): float
     {
-        $feeAmount = (float) ($this->fee?->amount ?? 0);
+        $feeAmount = (float) ($this->fee->amount ?? 0);
 
         return max(0.0, round($feeAmount - $this->totalPaid(), 2));
     }
@@ -66,7 +80,7 @@ class Invoice extends Model
             return 'cancelled';
         }
 
-        $feeAmount = (float) ($this->fee?->amount ?? 0);
+        $feeAmount = (float) ($this->fee->amount ?? 0);
         $paid = round((float) $this->payments()->sum('amount'), 2);
 
         if ($paid >= $feeAmount && $feeAmount > 0) {
@@ -91,6 +105,6 @@ class Invoice extends Model
 
     public function getRemainingAmountAttribute(): float
     {
-        return round((float) ($this->fee?->amount ?? 0) - $this->totalPaid(), 2);
+        return round((float) ($this->fee->amount ?? 0) - $this->totalPaid(), 2);
     }
 }

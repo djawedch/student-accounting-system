@@ -1,6 +1,8 @@
 <?php
 
-use App\Models\{User, University, Department};
+use App\Models\Department;
+use App\Models\University;
+use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
 test('login page renders successfully', function () {
@@ -16,13 +18,13 @@ test('login page renders successfully', function () {
 test('super admin can login and is redirected to admin dashboard', function () {
     // Arrange
     $user = User::factory()->superAdmin()->create([
-        'email'    => 'superadmin@test.com',
+        'email' => 'superadmin@test.com',
         'password' => Hash::make('password'),
     ]);
 
     // Act
     $response = $this->post('/login', [
-        'email'    => 'superadmin@test.com',
+        'email' => 'superadmin@test.com',
         'password' => 'password',
     ]);
 
@@ -36,13 +38,13 @@ test('student can login and is redirected to student dashboard', function () {
     $university = University::factory()->create();
     $department = Department::factory()->create(['university_id' => $university->id]);
     $user = User::factory()->student($department->id, $university->id)->create([
-        'email'    => 'student@test.com',
+        'email' => 'student@test.com',
         'password' => Hash::make('password'),
     ]);
 
     // Act
     $response = $this->post('/login', [
-        'email'    => 'student@test.com',
+        'email' => 'student@test.com',
         'password' => 'password',
     ]);
 
@@ -54,13 +56,13 @@ test('student can login and is redirected to student dashboard', function () {
 test('user cannot login with wrong password', function () {
     // Arrange
     $user = User::factory()->superAdmin()->create([
-        'email'    => 'superadmin@test.com',
+        'email' => 'superadmin@test.com',
         'password' => Hash::make('password'),
     ]);
 
     // Act
     $this->post('/login', [
-        'email'    => 'superadmin@test.com',
+        'email' => 'superadmin@test.com',
         'password' => 'wrong-password',
     ]);
 
@@ -71,14 +73,14 @@ test('user cannot login with wrong password', function () {
 test('inactive user cannot login', function () {
     // Arrange
     $user = User::factory()->superAdmin()->create([
-        'email'     => 'inactive@test.com',
-        'password'  => Hash::make('password'),
+        'email' => 'inactive@test.com',
+        'password' => Hash::make('password'),
         'is_active' => false,
     ]);
 
     // Act
     $response = $this->post('/login', [
-        'email'    => 'inactive@test.com',
+        'email' => 'inactive@test.com',
         'password' => 'password',
     ]);
 

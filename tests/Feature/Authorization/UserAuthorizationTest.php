@@ -1,7 +1,5 @@
 <?php
 
-use App\Models\Department;
-
 // ─── viewAny ────────────────────────────────────────────────────────────────
 
 test('super_admin can view users list', function () {
@@ -236,15 +234,15 @@ test('super_admin can create a user with lower rank', function () {
 
     // Act
     $response = $this->actingAs($admin)->post(route('admin.users.store'), [
-        'first_name'    => 'John',
-        'last_name'     => 'Doe',
-        'email'         => 'john@test.com',
-        'password'      => 'password',
+        'first_name' => 'John',
+        'last_name' => 'Doe',
+        'email' => 'john@test.com',
+        'password' => 'password',
         'password_confirmation' => 'password',
         'date_of_birth' => '1990-01-01',
-        'role'          => 'university_admin',
+        'role' => 'university_admin',
         'university_id' => $university->id,
-        'is_active'     => true,
+        'is_active' => true,
     ]);
 
     // Assert
@@ -259,15 +257,15 @@ test('university_admin cannot create a user with equal or higher rank', function
 
     // Act
     $response = $this->actingAs($admin)->post(route('admin.users.store'), [
-        'first_name'    => 'John',
-        'last_name'     => 'Doe',
-        'email'         => 'john@test.com',
-        'password'      => 'password',
+        'first_name' => 'John',
+        'last_name' => 'Doe',
+        'email' => 'john@test.com',
+        'password' => 'password',
         'password_confirmation' => 'password',
         'date_of_birth' => '1990-01-01',
-        'role'          => 'university_admin',
+        'role' => 'university_admin',
         'university_id' => $university->id,
-        'is_active'     => true,
+        'is_active' => true,
     ]);
 
     // Assert
@@ -281,16 +279,16 @@ test('department_admin can create a staff_admin in their department', function (
 
     // Act
     $response = $this->actingAs($admin)->post(route('admin.users.store'), [
-        'first_name'    => 'Jane',
-        'last_name'     => 'Doe',
-        'email'         => 'jane@test.com',
-        'password'      => 'password',
+        'first_name' => 'Jane',
+        'last_name' => 'Doe',
+        'email' => 'jane@test.com',
+        'password' => 'password',
         'password_confirmation' => 'password',
         'date_of_birth' => '1995-01-01',
-        'role'          => 'staff_admin',
+        'role' => 'staff_admin',
         'university_id' => $university->id,
         'department_id' => $department->id,
-        'is_active'     => true,
+        'is_active' => true,
     ]);
 
     // Assert
@@ -308,13 +306,13 @@ test('super_admin can update any user', function () {
 
     // Act
     $response = $this->actingAs($admin)->put(route('admin.users.update', $target), [
-        'first_name'    => 'Updated',
-        'last_name'     => 'Name',
-        'email'         => $target->email,
+        'first_name' => 'Updated',
+        'last_name' => 'Name',
+        'email' => $target->email,
         'date_of_birth' => '1990-01-01',
-        'role'          => 'university_admin',
+        'role' => 'university_admin',
         'university_id' => $university->id,
-        'is_active'     => true,
+        'is_active' => true,
     ]);
 
     // Assert
@@ -331,14 +329,14 @@ test('university_admin cannot update user from another university', function () 
 
     // Act
     $response = $this->actingAs($admin)->put(route('admin.users.update', $target), [
-        'first_name'    => 'Hacked',
-        'last_name'     => 'Name',
-        'email'         => $target->email,
+        'first_name' => 'Hacked',
+        'last_name' => 'Name',
+        'email' => $target->email,
         'date_of_birth' => '1990-01-01',
-        'role'          => 'department_admin',
+        'role' => 'department_admin',
         'university_id' => $university2->id,
         'department_id' => $department2->id,
-        'is_active'     => true,
+        'is_active' => true,
     ]);
 
     // Assert
@@ -352,13 +350,13 @@ test('user cannot update themselves', function () {
 
     // Act
     $response = $this->actingAs($admin)->put(route('admin.users.update', $admin), [
-        'first_name'    => 'Self',
-        'last_name'     => 'Update',
-        'email'         => $admin->email,
+        'first_name' => 'Self',
+        'last_name' => 'Update',
+        'email' => $admin->email,
         'date_of_birth' => '1990-01-01',
-        'role'          => 'university_admin',
+        'role' => 'university_admin',
         'university_id' => $university->id,
-        'is_active'     => true,
+        'is_active' => true,
     ]);
 
     // Assert

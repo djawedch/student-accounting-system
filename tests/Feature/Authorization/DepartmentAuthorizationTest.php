@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\{University, Department};
+use App\Models\University;
 
 // ─── viewAny ────────────────────────────────────────────────────────────────
 
@@ -208,7 +208,7 @@ test('super_admin can create a department', function () {
 
     // Act
     $response = $this->actingAs($admin)->post(route('admin.departments.store'), [
-        'name'          => 'Test Department',
+        'name' => 'Test Department',
         'university_id' => $university->id,
     ]);
 
@@ -224,7 +224,7 @@ test('university_admin can create a department in their own university', functio
 
     // Act
     $response = $this->actingAs($admin)->post(route('admin.departments.store'), [
-        'name'          => 'New Department',
+        'name' => 'New Department',
         'university_id' => $university->id,
     ]);
 
@@ -241,7 +241,7 @@ test('university_admin cannot create a department in another university', functi
 
     // Act
     $response = $this->actingAs($admin)->post(route('admin.departments.store'), [
-        'name'          => 'Hacked Department',
+        'name' => 'Hacked Department',
         'university_id' => $university2->id,
     ]);
 
@@ -256,7 +256,7 @@ test('department_admin cannot create a department', function () {
 
     // Act
     $response = $this->actingAs($admin)->post(route('admin.departments.store'), [
-        'name'          => 'Hacked Department',
+        'name' => 'Hacked Department',
         'university_id' => $university->id,
     ]);
 
@@ -271,7 +271,7 @@ test('staff_admin cannot create a department', function () {
 
     // Act
     $response = $this->actingAs($admin)->post(route('admin.departments.store'), [
-        'name'          => 'Hacked Department',
+        'name' => 'Hacked Department',
         'university_id' => $university->id,
     ]);
 
@@ -286,7 +286,7 @@ test('student cannot create a department', function () {
 
     // Act
     $response = $this->actingAs($student)->post(route('admin.departments.store'), [
-        'name'          => 'Hacked Department',
+        'name' => 'Hacked Department',
         'university_id' => $university->id,
     ]);
 
@@ -391,7 +391,7 @@ test('super_admin can update any department', function () {
 
     // Act
     $response = $this->actingAs($admin)->put(route('admin.departments.update', $department), [
-        'name'          => 'Updated Department',
+        'name' => 'Updated Department',
         'university_id' => $university->id,
     ]);
 
@@ -407,7 +407,7 @@ test('university_admin can update department in their own university', function 
 
     // Act
     $response = $this->actingAs($admin)->put(route('admin.departments.update', $department), [
-        'name'          => 'Updated By UniAdmin',
+        'name' => 'Updated By UniAdmin',
         'university_id' => $university->id,
     ]);
 
@@ -424,7 +424,7 @@ test('university_admin cannot update department in another university', function
 
     // Act
     $response = $this->actingAs($admin)->put(route('admin.departments.update', $department2), [
-        'name'          => 'Hacked Department',
+        'name' => 'Hacked Department',
         'university_id' => $university2->id,
     ]);
 
@@ -439,7 +439,7 @@ test('department_admin can update their own department', function () {
 
     // Act
     $response = $this->actingAs($admin)->put(route('admin.departments.update', $department), [
-        'name'          => 'Updated By DeptAdmin',
+        'name' => 'Updated By DeptAdmin',
         'university_id' => $university->id,
     ]);
 
@@ -454,7 +454,7 @@ test('department_admin cannot update another department', function () {
     $admin = deptAdmin($department1, $university);
 
     $response = $this->actingAs($admin)->put(route('admin.departments.update', $department2), [
-        'name'          => 'Hacked Department',
+        'name' => 'Hacked Department',
         'university_id' => $university->id,
     ]);
 
@@ -468,7 +468,7 @@ test('staff_admin cannot update a department', function () {
 
     // Act
     $response = $this->actingAs($admin)->put(route('admin.departments.update', $department), [
-        'name'          => 'Hacked Department',
+        'name' => 'Hacked Department',
         'university_id' => $university->id,
     ]);
 
@@ -483,7 +483,7 @@ test('student cannot update a department', function () {
 
     // Act
     $response = $this->actingAs($student)->put(route('admin.departments.update', $department), [
-        'name'          => 'Hacked Department',
+        'name' => 'Hacked Department',
         'university_id' => $university->id,
     ]);
 

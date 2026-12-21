@@ -1,8 +1,11 @@
 <?php
+
 namespace Database\Seeders;
 
+use App\Models\Scholarship;
+use App\Models\ScholarshipAward;
+use App\Models\Student;
 use Illuminate\Database\Seeder;
-use App\Models\{Student, Scholarship, ScholarshipAward};
 
 class ScholarshipAwardSeeder extends Seeder
 {
@@ -13,7 +16,7 @@ class ScholarshipAwardSeeder extends Seeder
 
             foreach ($scholarships as $scholarship) {
                 ScholarshipAward::factory()->create([
-                    'student_id'     => $student->id,
+                    'student_id' => $student->id,
                     'scholarship_id' => $scholarship->id,
                 ]);
             }

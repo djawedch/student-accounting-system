@@ -23,7 +23,7 @@ class UpdatePaymentAction
                 (float) $invoice->payments()->where('id', '!=', $payment->id)->sum('amount'),
                 2
             );
-            $feeAmount = (float) ($invoice->fee?->amount ?? 0);
+            $feeAmount = (float) ($invoice->fee->amount ?? 0);
             $maxAllowed = max(0.0, round($feeAmount - $otherPaymentsTotal, 2));
             $newAmount = round((float) $data['amount'], 2);
 

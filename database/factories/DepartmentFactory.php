@@ -1,7 +1,9 @@
 <?php
+
 namespace Database\Factories;
 
-use App\Models\{University, Department};
+use App\Models\Department;
+use App\Models\University;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class DepartmentFactory extends Factory
@@ -35,9 +37,9 @@ class DepartmentFactory extends Factory
 
         return [
             'university_id' => University::inRandomOrder()->first()?->id ?? University::factory(),
-            'name'          => fake()->randomElement($departments),
-            'created_at'    => now(),
-            'updated_at'    => now(),
+            'name' => fake()->randomElement($departments),
+            'created_at' => now(),
+            'updated_at' => now(),
         ];
     }
 }

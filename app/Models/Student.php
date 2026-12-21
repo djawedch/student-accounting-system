@@ -28,16 +28,25 @@ class Student extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return HasMany<Invoice, $this>
+     */
     public function invoices(): HasMany
     {
         return $this->hasMany(Invoice::class);
     }
 
+    /**
+     * @return HasMany<ScholarshipAward, $this>
+     */
     public function scholarshipAwards(): HasMany
     {
         return $this->hasMany(ScholarshipAward::class);

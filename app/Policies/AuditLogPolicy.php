@@ -2,7 +2,8 @@
 
 namespace App\Policies;
 
-use App\Models\{User, AuditLog};
+use App\Models\AuditLog;
+use App\Models\User;
 
 class AuditLogPolicy
 {

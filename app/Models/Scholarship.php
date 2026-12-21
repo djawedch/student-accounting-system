@@ -25,6 +25,9 @@ class Scholarship extends Model
         ];
     }
 
+    /**
+     * @return HasMany<ScholarshipAward, $this>
+     */
     public function scholarshipAwards(): HasMany
     {
         return $this->hasMany(ScholarshipAward::class);
