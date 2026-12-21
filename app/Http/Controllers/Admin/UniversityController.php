@@ -4,14 +4,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Filters\UniversityFilter;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\University\{StoreUniversityRequest, UpdateUniversityRequest};
-use App\Models\{University, AuditLog};
+use App\Http\Requests\Admin\University\StoreUniversityRequest;
+use App\Http\Requests\Admin\University\UpdateUniversityRequest;
+use App\Models\University;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
 class UniversityController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $this->authorize('viewAny', University::class);
 
@@ -24,32 +26,24 @@ class UniversityController extends Controller
         return view('admin.universities.index', compact('universities'));
     }
 
-    public function create()
+    public function create(): View
     {
         $this->authorize('create', University::class);
 
         return view('admin.universities.create');
     }
 
-    public function store(StoreUniversityRequest $request)
+    public function store(StoreUniversityRequest $request): RedirectResponse
     {
         $this->authorize('create', University::class);
 
-        $university = University::create($request->validated());
+        University::create($request->validated());
 
-        AuditLog::create([
-            'user_id' => Auth::id(),
-            'event_type' => 'create',
-            'model_type' => 'University',
-            'model_id' => $university->id,
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-        ]);
-
-        return redirect()->route('admin.universities.index')->with('success', 'University created successfully.');
+        return redirect()->route('admin.universities.index')
+            ->with('success', 'University created successfully.');
     }
 
-    public function show(University $university)
+    public function show(University $university): View
     {
         $this->authorize('view', $university);
 
@@ -58,50 +52,33 @@ class UniversityController extends Controller
         return view('admin.universities.show', compact('university'));
     }
 
-    public function edit(University $university)
+    public function edit(University $university): View
     {
         $this->authorize('update', $university);
 
         return view('admin.universities.edit', compact('university'));
     }
 
-    public function update(UpdateUniversityRequest $request, University $university)
+    public function update(UpdateUniversityRequest $request, University $university): RedirectResponse
     {
         $this->authorize('update', $university);
 
         $university->update($request->validated());
 
-        AuditLog::create([
-            'user_id' => Auth::id(),
-            'event_type' => 'update',
-            'model_type' => 'University',
-            'model_id' => $university->id,
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-        ]);
-
-        return redirect()->route('admin.universities.index')->with('success', 'University updated successfully.');
+        return redirect()->route('admin.universities.index')
+            ->with('success', 'University updated successfully.');
     }
 
-    public function destroy(University $university)
+    public function destroy(University $university): RedirectResponse
     {
         $this->authorize('delete', $university);
 
-        if ($university->departments()->count() > 0) {
+        if ($university->departments()->exists()) {
             return redirect()->route('admin.universities.index')
                 ->with('error', 'Cannot delete university because it has associated departments.');
         }
 
         $university->delete();
-
-        AuditLog::create([
-            'user_id' => Auth::id(),
-            'event_type' => 'delete',
-            'model_type' => 'University',
-            'model_id' => $university->id,
-            'ip_address' => request()->ip(),
-            'user_agent' => request()->userAgent(),
-        ]);
 
         return redirect()->route('admin.universities.index')
             ->with('success', 'University deleted successfully.');

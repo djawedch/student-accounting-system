@@ -3,16 +3,17 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
-use App\Models\{User, Payment};
+use App\Models\Payment;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
 class PaymentController extends Controller
 {
-    public function index()
+    public function index(): View
     {
-        $user = User::find(Auth::id())->load('student.invoices.payments');
+        $user = Auth::user()->load('student.invoices.payments.invoice.fee');
 
-        if (!$user->student) {
+        if (! $user->student) {
             abort(404, 'Student profile not found.');
         }
 
@@ -24,21 +25,19 @@ class PaymentController extends Controller
         return view('student.payments.index', compact('payments'));
     }
 
-    public function show(Payment $payment)
+    public function show(Payment $payment): View
     {
-        $user = User::find(Auth::id())->load('student.invoices');
+        $user = Auth::user()->load('student.invoices');
 
-        if (!$user->student) {
+        if (! $user->student) {
             abort(404, 'Student profile not found.');
         }
 
-        $studentInvoiceIds = $user->student->invoices->pluck('id');
-
-        if (!$studentInvoiceIds->contains($payment->invoice_id)) {
+        if (! $user->student->invoices->pluck('id')->contains($payment->invoice_id)) {
             abort(403);
         }
 
-        $payment->load('invoice.fee', 'invoice.student.user');
+        $payment->load('invoice.fee', 'invoice.student.user', 'invoice.payments');
 
         return view('student.payments.show', compact('payment'));
     }

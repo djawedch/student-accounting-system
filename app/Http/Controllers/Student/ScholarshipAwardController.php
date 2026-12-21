@@ -3,16 +3,17 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
-use App\Models\{ScholarshipAward, User};
+use App\Models\ScholarshipAward;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
 class ScholarshipAwardController extends Controller
 {
-    public function index()
+    public function index(): View
     {
-        $user = User::find(Auth::id())->load('student.scholarshipAwards.scholarship');
+        $user = Auth::user()->load('student.scholarshipAwards.scholarship');
 
-        if (!$user->student) {
+        if (! $user->student) {
             abort(404, 'Student profile not found.');
         }
 
@@ -21,11 +22,11 @@ class ScholarshipAwardController extends Controller
         return view('student.scholarship-awards.index', compact('awards'));
     }
 
-    public function show(ScholarshipAward $award)
+    public function show(ScholarshipAward $award): View
     {
-        $user = User::find(Auth::id())->load('student');
+        $user = Auth::user()->load('student');
 
-        if (!$user->student || $award->student_id !== $user->student->id) {
+        if (! $user->student || $award->student_id !== $user->student->id) {
             abort(403);
         }
 

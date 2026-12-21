@@ -4,14 +4,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Filters\ScholarshipFilter;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\Scholarship\{StoreScholarshipRequest, UpdateScholarshipRequest};
-use App\Models\{Scholarship, AuditLog};
+use App\Http\Requests\Admin\Scholarship\StoreScholarshipRequest;
+use App\Http\Requests\Admin\Scholarship\UpdateScholarshipRequest;
+use App\Models\Scholarship;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
 class ScholarshipController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $this->authorize('viewAny', Scholarship::class);
 
@@ -24,33 +26,24 @@ class ScholarshipController extends Controller
         return view('admin.scholarships.index', compact('scholarships'));
     }
 
-    public function create()
+    public function create(): View
     {
         $this->authorize('create', Scholarship::class);
 
         return view('admin.scholarships.create');
     }
 
-    public function store(StoreScholarshipRequest $request)
+    public function store(StoreScholarshipRequest $request): RedirectResponse
     {
         $this->authorize('create', Scholarship::class);
 
-        $scholarship = Scholarship::create($request->validated());
-
-        AuditLog::create([
-            'user_id' => Auth::id(),
-            'event_type' => 'create',
-            'model_type' => 'Scholarship',
-            'model_id' => $scholarship->id,
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-        ]);
+        Scholarship::create($request->validated());
 
         return redirect()->route('admin.scholarships.index')
             ->with('success', 'Scholarship created successfully.');
     }
 
-    public function show(Scholarship $scholarship)
+    public function show(Scholarship $scholarship): View
     {
         $this->authorize('view', $scholarship);
 
@@ -59,33 +52,24 @@ class ScholarshipController extends Controller
         return view('admin.scholarships.show', compact('scholarship'));
     }
 
-    public function edit(Scholarship $scholarship)
+    public function edit(Scholarship $scholarship): View
     {
         $this->authorize('update', $scholarship);
 
         return view('admin.scholarships.edit', compact('scholarship'));
     }
 
-    public function update(UpdateScholarshipRequest $request, Scholarship $scholarship)
+    public function update(UpdateScholarshipRequest $request, Scholarship $scholarship): RedirectResponse
     {
         $this->authorize('update', $scholarship);
 
         $scholarship->update($request->validated());
 
-        AuditLog::create([
-            'user_id' => Auth::id(),
-            'event_type' => 'update',
-            'model_type' => 'Scholarship',
-            'model_id' => $scholarship->id,
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-        ]);
-
         return redirect()->route('admin.scholarships.index')
             ->with('success', 'Scholarship updated successfully.');
     }
 
-    public function destroy(Scholarship $scholarship)
+    public function destroy(Scholarship $scholarship): RedirectResponse
     {
         $this->authorize('delete', $scholarship);
 
@@ -95,15 +79,6 @@ class ScholarshipController extends Controller
         }
 
         $scholarship->delete();
-
-        AuditLog::create([
-            'user_id' => Auth::id(),
-            'event_type' => 'delete',
-            'model_type' => 'Scholarship',
-            'model_id' => $scholarship->id,
-            'ip_address' => request()->ip(),
-            'user_agent' => request()->userAgent(),
-        ]);
 
         return redirect()->route('admin.scholarships.index')
             ->with('success', 'Scholarship deleted successfully.');
