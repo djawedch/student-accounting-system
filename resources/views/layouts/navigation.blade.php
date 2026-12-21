@@ -89,16 +89,9 @@
             </div>
 
             <div class="mt-3 space-y-1">
-                <!-- Profile - conditional based on role -->
-                @if(Auth::user()->role === 'student')
-                    <x-responsive-nav-link :href="route('admin.students.show', Auth::user())">
-                        {{ __('Profile') }}
-                    </x-responsive-nav-link>
-                @else
-                    <x-responsive-nav-link :href="route('admin.users.show', Auth::user())">
-                        {{ __('Profile') }}
-                    </x-responsive-nav-link>
-                @endif
+                <x-responsive-nav-link :href="route('profile.show')" :active="request()->routeIs('profile.show')">
+                    {{ __('Profile') }}
+                </x-responsive-nav-link>
 
                 <!-- Authentication -->
                 <form method="POST" action="{{ route('logout') }}">
