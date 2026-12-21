@@ -1,129 +1,118 @@
-# 🎓 Student Accounting System
+# StudiFi — Student Accounting System
 
-A multi-tenant university fee and scholarship management system built with Laravel.  
-Designed to handle the full financial lifecycle of students across multiple universities and departments.
-
----
-
-## ✨ Features
-
-### 🏛️ Multi-Tenancy
-- Supports multiple universities, each with their own departments
-- Full data isolation — admins only access data within their own scope
-- Scalable architecture ready for SaaS deployment
-
-### 🔐 Role-Based Access Control (5 Roles)
-| Role | Scope |
-|---|---|
-| `super_admin` | Full system access |
-| `university_admin` | Own university only |
-| `department_admin` | Own department only |
-| `staff_admin` | Own department only |
-| `student` | Own data only (read-only) |
-
-- Hierarchical role enforcement — users cannot create or modify accounts of equal or higher rank
-- Scope-based permissions on every resource
-
-### 💰 Financial Management
-- **Fee definitions** per department and academic year
-- **Invoice generation** linking students to fees
-- **Multiple payments per invoice** — tracks partial and full payments
-- **Immutable records** — payments and invoices can never be deleted (audit integrity)
-
-### 🎓 Scholarship Management
-- Global scholarship definitions managed by super admin
-- Award scholarships to individual students with grant/end dates
-- Payment reference tracking per award
-
-### 📋 Audit Logging
-- Every action is logged with user, event type, model, timestamp, IP address, and user agent
-- Accessible only to super_admin and university_admin
-- Provides full accountability and traceability
+A multi-tenant university fee, invoicing, payment, and scholarship management system built with **Laravel 12** and **PHP 8.4**.  
+Designed to manage the full student financial lifecycle across multiple universities and departments with strict tenant isolation, transactional integrity, and automated audit logging.
 
 ---
 
-## 🛠️ Tech Stack
+## Features
+
+### Multi-Tenancy & 5-Tier RBAC
+| Role | Rank | Access Scope |
+|---|---|---|
+| `super_admin` | 4 | Full system access across all universities and departments |
+| `university_admin` | 3 | Scoped to their assigned university only |
+| `department_admin` | 2 | Scoped to their assigned department only |
+| `staff_admin` | 1 | Department-level student, fee, invoice, payment, and award creation |
+| `student` | 0 | Read-only portal for their own profile, university, department, fees, invoices, payments, and awards |
+
+- **Privilege-Escalation Protection**: Users cannot create, edit, or toggle accounts of equal or higher role rank.
+- **Cross-Tenant IDOR Defense**: Enforced across route middleware, `FormRequest::authorize()`, `BaseRoleScope` query scopes, and model Policies.
+
+### Financial & Academic Operations
+- **Department Fee Structures**: Academic-year fee definitions with `DECIMAL(12,2)` precision.
+- **Bulk Invoice Generation**: Duplicate-safe bulk invoice creation (`student_ids × fee_ids`) with status tracking (`unpaid`, `partially_paid`, `paid`, `overdue`, `cancelled`).
+- **Transactional Payment Processing**: Row-locked (`lockForUpdate()`) payment recording and editing with overpayment rejection, cancelled-invoice guards, and automatic invoice status recalculation.
+- **Scholarship Management**: Global scholarship programs and bulk student awards with automatic `paid_at` timestamping.
+- **PDF Reporting**: Single invoice/receipt PDFs and filtered invoice/payment list exports via DomPDF.
+- **Automated Audit Trail**: `AuditObserver` logs every `create`, `update`, and `delete` operation with actor, model, IP address, and user agent.
+
+---
+
+## Tech Stack
 
 | Layer | Technology |
 |---|---|
-| Backend | Laravel 11, PHP 8.x |
-| Frontend | Blade, Tailwind CSS, Vite |
-| Database | MySQL |
-| Auth | Laravel built-in Auth (customized — registration disabled, admin-only user creation) |
+| Backend | Laravel 12, PHP 8.4 |
+| Frontend | Blade, Tailwind CSS (CDN), Alpine.js (CDN) — **No Node.js required** |
+| Database | MySQL (SQLite in-memory for tests) |
+| PDF Generation | `barryvdh/laravel-dompdf` |
+| Testing & Quality | Pest PHP, Laravel Pint, Larastan (PHPStan Level 5) |
 
 ---
 
-## 🏗️ Architecture
+## Architecture Overview
 
-### Filter Layer (`app/Filters/`)
-Every resource has a dedicated filter class that handles search and filtering logic extracted from controllers, using `->when()` chaining on query builders.
-
-### Role Scope Layer (`app/Scopes/`)
-Every resource has a dedicated role scope class that restricts query results based on the authenticated user's role and ownership — university_admin sees only their university's data, department_admin and staff_admin see only their department's data.
-
-### Policy Layer (`app/Policies/`)
-Every model is protected by a dedicated Laravel Policy that enforces both role level and ownership scope on every action.
-
----
-
-## 🗃️ Database Design
-
-**10 core tables:**
-`universities` · `departments` · `users` · `students` · `fees` · `invoices` · `payments` · `scholarships` · `student_scholarship` · `audit_logs`
-
----
-
-## ⚙️ Installation
-
-```bash
-# Clone the repository
-git clone https://github.com/djawedch/Student-Accounting-System.git
-cd Student-Accounting-System
-
-# Install dependencies
-composer install
-npm install
-
-# Environment setup
-cp .env.example .env
-php artisan key:generate
-
-# Configure your database in .env, then run:
-php artisan migrate --seed
-
-# Build assets
-npm run dev
+```text
+app/
+├── Actions/          # Atomic DB::transaction() + lockForUpdate() write workflows
+├── Filters/          # Wildcard-escaped search & query filtering (BaseFilter)
+├── Http/
+│   ├── Controllers/  # Slim Admin, Student, Auth, and Profile controllers
+│   ├── Middleware/   # Role-based route enforcement (CheckRole)
+│   └── Requests/     # Validation & cross-tenant IDOR authorization rules
+├── Models/           # Eloquent models with strict casts & domain helpers
+├── Observers/        # Automated AuditObserver across all domain models
+├── Policies/         # Fine-grained 5-tier authorization policies
+├── Scopes/           # Tenant isolation query scopes (BaseRoleScope)
+└── Services/         # Role-scoped KPI & student summary aggregation (DashboardMetricsService)
 ```
 
 ---
 
-## 🔑 Default Roles & Seeded Accounts
+## Installation (No Node.js Required)
 
-After running migrations with seeders, the following roles are available:
+```bash
+# 1. Clone the repository
+git clone [https://github.com/djawedch/student-accounting-system.git](https://github.com/djawedch/student-accounting-system.git)
+cd student-accounting-system
 
-| Role | Description |
+# 2. Install PHP dependencies
+composer install
+
+# 3. Configure environment
+cp .env.example .env
+php artisan key:generate
+
+# 4. Configure your MySQL credentials in .env, then migrate & seed
+php artisan migrate --seed
+
+# 5. Start the local server
+php artisan serve
+```
+
+---
+
+## Seeded Demo Accounts
+
+All seeded accounts use the password **`password`**:
+
+| Role | Email |
 |---|---|
-| `super_admin` | Full system control |
-| `university_admin` | Manages a single university |
-| `department_admin` | Manages a single department |
-| `staff_admin` | Handles student operations in a department |
-| `student` | Views own fees, invoices, payments, and scholarships |
+| `super_admin` | `superadmin@example.com` |
+| `university_admin` | `univadmin.1@example.com` |
+| `department_admin` | `deptadmin.1@example.com` |
+| `staff_admin` | `staff.1@example.com` |
+| `student` | `student.1.1@example.com` |
 
 ---
 
-## 🔒 Authorization Highlights
+## Testing & Code Quality
 
-- Every model is protected by a dedicated **Laravel Policy**
-- Permission checks enforce both **role level** and **ownership scope**
-- Students have read-only access to their own data exclusively
-- Invoices, payments, and scholarship awards are **non-deletable** by design to preserve financial integrity
-- Students access their own university and department in read-only mode, with IDOR protection on all show routes
-- Role hierarchy prevents privilege escalation — no user can create or modify an account of equal or higher rank
+```bash
+# Run the full Pest test suite (Auth, 5-tier RBAC Policies, Accounting Workflows)
+php artisan test
+
+# Enforce Laravel code style with Pint
+./vendor/bin/pint --test
+
+# Run static analysis with Larastan
+./vendor/bin/phpstan analyse
+```
 
 ---
 
-## 👨‍💻 Author
+## Author
 
 **Djawed Chaibdra**  
-Laravel Backend Developer  
-[GitHub](https://github.com/djawedch)
+Laravel Backend Developer · [GitHub](https://github.com/djawedch)
