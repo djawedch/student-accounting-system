@@ -235,6 +235,7 @@ test('super_admin can update any payment', function () {
     $admin = superAdmin();
     [$university, $department] = createUniWithDept();
     $payment = createPayment($department, $university);
+    $payment->invoice->fee->update(['amount' => 5000]);
 
     // Act
     $response = $this->actingAs($admin)->put(route('admin.payments.update', $payment), [
