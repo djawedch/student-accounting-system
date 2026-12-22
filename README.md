@@ -64,7 +64,7 @@ app/
 
 ```bash
 # 1. Clone the repository
-git clone [https://github.com/djawedch/studifi.git](https://github.com/djawedch/studifi.git)
+git clone https://github.com/djawedch/studifi.git
 cd studifi
 
 # 2. Install PHP dependencies
