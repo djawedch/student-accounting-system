@@ -15,7 +15,7 @@ services:
       DB_CONNECTION: mysql
       DB_HOST: db
       DB_PORT: 3306
-      DB_DATABASE: student_accounting_system
+      DB_DATABASE: studifi
       DB_USERNAME: studifi
       DB_PASSWORD: secret
       SESSION_DRIVER: file
@@ -49,7 +49,7 @@ services:
     container_name: studifi_db
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: student_accounting_system
+      MYSQL_DATABASE: studifi
       MYSQL_USER: studifi
       MYSQL_PASSWORD: secret
       MYSQL_ROOT_PASSWORD: rootsecret

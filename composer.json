@@ -1,6 +1,6 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "studifi/student-accounting-system",
+    "name": "studifi/studifi",
     "type": "project",
     "description": "Student Accounting System (StudiFi) — University tuition fees, invoicing, payments, scholarships, and audit logging.",
     "keywords": [
