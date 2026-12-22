@@ -35,8 +35,9 @@ Designed to manage the full student financial lifecycle across multiple universi
 |---|---|
 | Backend | Laravel 12, PHP 8.4 |
 | Frontend | Blade, Tailwind CSS (CDN), Alpine.js (CDN) — **No Node.js required** |
-| Database | MySQL (SQLite in-memory for tests) |
+| Database | MySQL 8.4 (SQLite in-memory for tests) |
 | PDF Generation | `barryvdh/laravel-dompdf` |
+| Infrastructure & CI | Docker Compose (Nginx, PHP 8.4-FPM, MySQL 8.4), GitHub Actions |
 | Testing & Quality | Pest PHP, Laravel Pint, Larastan (PHPStan Level 5) |
 
 ---
@@ -60,7 +61,32 @@ app/
 
 ---
 
-## Installation (No Node.js Required)
+## Quick Start (Docker — Recommended)
+
+Run the entire stack (**Nginx**, **PHP 8.4-FPM**, and **MySQL 8.4**) without installing PHP or MySQL locally:
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/djawedch/studifi.git
+cd studifi
+
+# 2. Build and start all containers
+docker compose up -d --build
+
+# 3. Run database migrations and seed demo data
+until docker compose exec -T app php artisan migrate --seed --force; do sleep 2; done
+```
+
+Open **`http://localhost:8080`** in your browser.  
+To stop and clean up containers and volumes:
+
+```bash
+docker compose down -v
+```
+
+---
+
+## Local Installation (Without Docker)
 
 ```bash
 # 1. Clone the repository
