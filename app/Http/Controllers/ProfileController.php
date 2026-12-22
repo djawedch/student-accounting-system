@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
-    public function show()
+    public function show(): View
     {
-        $user = User::with('university', 'department', 'student')->find(Auth::id());
+        $user = Auth::user()->load('university', 'department', 'student');
 
         return view('profile.show', compact('user'));
     }

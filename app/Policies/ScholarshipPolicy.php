@@ -2,7 +2,8 @@
 
 namespace App\Policies;
 
-use App\Models\{User, Scholarship};
+use App\Models\Scholarship;
+use App\Models\User;
 
 class ScholarshipPolicy
 {

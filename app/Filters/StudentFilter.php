@@ -3,78 +3,35 @@
 namespace App\Filters;
 
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\Request;
 
-class StudentFilter
+class StudentFilter extends BaseFilter
 {
-    public function __construct(protected Request $request) {}
-
     public function apply(Builder $query): Builder
     {
-        return $query
-            ->when(
-                $this->request->filled('name'),
-                fn($q) =>
+        $query->when(
+            $this->request->filled('name'),
+            function (Builder $q): void {
+                $term = '%'.$this->escapeLike($this->request->input('name')).'%';
                 $q->where(
-                    fn($u) =>
-                    $u->where('first_name', 'like', '%' . $this->request->name . '%')
-                        ->orWhere('last_name', 'like', '%' . $this->request->name . '%')
-                )
-            )
-            ->when(
-                $this->request->filled('email'),
-                fn($q) =>
-                $q->where('email', 'like', '%' . $this->request->email . '%')
-            )
-            ->when(
-                $this->request->filled('department'),
-                fn($q) =>
-                $q->whereHas(
-                    'department',
-                    fn($d) =>
-                    $d->where('name', 'like', '%' . $this->request->department . '%')
-                )
-            )
-            ->when(
-                $this->request->filled('university'),
-                fn($q) =>
-                $q->whereHas(
-                    'department.university',
-                    fn($u) =>
-                    $u->where('name', 'like', '%' . $this->request->university . '%')
-                )
-            )
-            ->when(
-                $this->request->filled('level'),
-                fn($q) =>
-                $q->whereHas(
-                    'student',
-                    fn($s) =>
-                    $s->where('level', 'like', '%' . $this->request->level . '%')
-                )
-            )
-            ->when(
-                $this->request->filled('study_system'),
-                fn($q) =>
-                $q->whereHas(
-                    'student',
-                    fn($s) =>
-                    $s->where('study_system', $this->request->study_system)
-                )
-            )
-            ->when(
-                $this->request->filled('academic_year'),
-                fn($q) =>
-                $q->whereHas(
-                    'student',
-                    fn($s) =>
-                    $s->where('academic_year', 'like', '%' . $this->request->academic_year . '%')
-                )
-            )
-            ->when(
-                $this->request->filled('is_active'),
-                fn($q) =>
-                $q->where('is_active', $this->request->is_active)
-            );
+                    fn (Builder $u) => $u->where('first_name', 'like', $term)
+                        ->orWhere('last_name', 'like', $term)
+                );
+            }
+        );
+
+        $this->whereLike($query, 'email', 'email');
+        $this->whereHasLike($query, 'department', 'name', 'department');
+        $this->whereHasLike($query, 'department.university', 'name', 'university');
+        $this->whereHasLike($query, 'student', 'level', 'level');
+
+        $query->when(
+            $this->request->filled('study_system'),
+            fn (Builder $q) => $q->whereHas('student', fn (Builder $s) => $s->where('study_system', $this->request->input('study_system')))
+        );
+
+        $this->whereHasLike($query, 'student', 'academic_year', 'academic_year');
+        $this->whereExact($query, 'is_active', 'is_active');
+
+        return $query;
     }
 }

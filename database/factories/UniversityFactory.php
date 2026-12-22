@@ -1,4 +1,5 @@
 <?php
+
 namespace Database\Factories;
 
 use App\Models\University;
@@ -36,8 +37,8 @@ class UniversityFactory extends Factory
         $data = fake()->unique()->randomElement($universities);
 
         return [
-            'name'       => $data['name'],
-            'city'       => $data['city'],
+            'name' => $data['name'],
+            'city' => $data['city'],
             'created_at' => now(),
             'updated_at' => now(),
         ];

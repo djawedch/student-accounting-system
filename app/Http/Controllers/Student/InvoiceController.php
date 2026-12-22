@@ -3,16 +3,17 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
-use App\Models\{User, Invoice};
+use App\Models\Invoice;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
 class InvoiceController extends Controller
 {
-    public function index()
+    public function index(): View
     {
-        $user = User::find(Auth::id())->load('student.invoices.fee');
+        $user = Auth::user()->load('student.invoices.fee', 'student.invoices.payments');
 
-        if (!$user->student) {
+        if (! $user->student) {
             abort(404, 'Student profile not found.');
         }
 
@@ -21,15 +22,15 @@ class InvoiceController extends Controller
         return view('student.invoices.index', compact('invoices'));
     }
 
-    public function show(Invoice $invoice)
+    public function show(Invoice $invoice): View
     {
-        $user = User::find(Auth::id())->load('student');
+        $user = Auth::user()->load('student');
 
-        if (!$user->student || $invoice->student_id !== $user->student->id) {
+        if (! $user->student || $invoice->student_id !== $user->student->id) {
             abort(403);
         }
 
-        $invoice->load('fee.department', 'student.user');
+        $invoice->load('fee.department', 'student.user', 'payments');
 
         return view('student.invoices.show', compact('invoice'));
     }

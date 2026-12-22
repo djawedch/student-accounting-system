@@ -18,6 +18,8 @@ return new class extends Migration
             $table->date('paid_at')->nullable();
             $table->string('reference')->nullable();
             $table->timestamps();
+
+            $table->index(['status', 'grant_date']);
         });
     }
 

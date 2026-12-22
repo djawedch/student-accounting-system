@@ -4,15 +4,18 @@ namespace App\Http\Controllers\Admin;
 
 use App\Filters\DepartmentFilter;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\Department\{StoreDepartmentRequest, UpdateDepartmentRequest};
-use App\Models\{University, Department, AuditLog};
-use App\Scopes\DepartmentRoleScope;
+use App\Http\Requests\Admin\Department\StoreDepartmentRequest;
+use App\Http\Requests\Admin\Department\UpdateDepartmentRequest;
+use App\Models\Department;
+use App\Models\University;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
 class DepartmentController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $this->authorize('viewAny', Department::class);
 
@@ -24,7 +27,7 @@ class DepartmentController extends Controller
         return view('admin.departments.index', compact('departments'));
     }
 
-    public function create()
+    public function create(): View
     {
         $this->authorize('create', Department::class);
 
@@ -35,26 +38,17 @@ class DepartmentController extends Controller
         return view('admin.departments.create', compact('universities'));
     }
 
-    public function store(StoreDepartmentRequest $request)
+    public function store(StoreDepartmentRequest $request): RedirectResponse
     {
         $this->authorize('create', Department::class);
 
-        $department = Department::create($request->validated());
-
-        AuditLog::create([
-            'user_id' => Auth::id(),
-            'event_type' => 'create',
-            'model_type' => 'Department',
-            'model_id' => $department->id,
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-        ]);
+        Department::create($request->validated());
 
         return redirect()->route('admin.departments.index')
             ->with('success', 'Department created successfully.');
     }
 
-    public function show(Department $department)
+    public function show(Department $department): View
     {
         $this->authorize('view', $department);
 
@@ -63,7 +57,7 @@ class DepartmentController extends Controller
         return view('admin.departments.show', compact('department'));
     }
 
-    public function edit(Department $department)
+    public function edit(Department $department): View
     {
         $this->authorize('update', $department);
 
@@ -74,49 +68,31 @@ class DepartmentController extends Controller
         return view('admin.departments.edit', compact('department', 'universities'));
     }
 
-    public function update(UpdateDepartmentRequest $request, Department $department)
+    public function update(UpdateDepartmentRequest $request, Department $department): RedirectResponse
     {
         $this->authorize('update', $department);
 
         $department->update($request->validated());
 
-        AuditLog::create([
-            'user_id' => Auth::id(),
-            'event_type' => 'update',
-            'model_type' => 'Department',
-            'model_id' => $department->id,
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-        ]);
-
         return redirect()->route('admin.departments.index')
             ->with('success', 'Department updated successfully.');
     }
 
-    public function destroy(Department $department)
+    public function destroy(Department $department): RedirectResponse
     {
         $this->authorize('delete', $department);
 
-        if ($department->users()->count() > 0) {
+        if ($department->users()->exists()) {
             return redirect()->route('admin.departments.index')
                 ->with('error', 'Cannot delete department because it has associated users.');
         }
 
-        if ($department->fees()->count() > 0) {
+        if ($department->fees()->exists()) {
             return redirect()->route('admin.departments.index')
                 ->with('error', 'Cannot delete department because it has associated fees.');
         }
 
         $department->delete();
-
-        AuditLog::create([
-            'user_id' => Auth::id(),
-            'event_type' => 'delete',
-            'model_type' => 'Department',
-            'model_id' => $department->id,
-            'ip_address' => request()->ip(),
-            'user_agent' => request()->userAgent(),
-        ]);
 
         return redirect()->route('admin.departments.index')
             ->with('success', 'Department deleted successfully.');

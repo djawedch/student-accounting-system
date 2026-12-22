@@ -2,7 +2,8 @@
 
 namespace App\Policies;
 
-use App\Models\{University, User};
+use App\Models\University;
+use App\Models\User;
 
 class UniversityPolicy
 {

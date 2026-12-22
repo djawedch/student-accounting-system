@@ -7,6 +7,29 @@
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            <!-- Financial Summary -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border-t-4 border-indigo-600">
+                    <p class="text-sm font-medium text-gray-500">Total Invoiced</p>
+                    <p class="mt-2 text-2xl font-bold text-gray-900">{{ number_format($totalInvoiced, 2) }} DZD</p>
+                </div>
+
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border-t-4 border-emerald-600">
+                    <p class="text-sm font-medium text-gray-500">Total Paid</p>
+                    <p class="mt-2 text-2xl font-bold text-emerald-700">{{ number_format($totalPaid, 2) }} DZD</p>
+                </div>
+
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border-t-4 border-amber-500">
+                    <p class="text-sm font-medium text-gray-500">Remaining Balance</p>
+                    <p class="mt-2 text-2xl font-bold text-amber-600">{{ number_format($totalRemaining, 2) }} DZD</p>
+                </div>
+
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border-t-4 border-blue-600">
+                    <p class="text-sm font-medium text-gray-500">Active Scholarships</p>
+                    <p class="mt-2 text-2xl font-bold text-blue-700">{{ $activeScholarshipsCount }}</p>
+                </div>
+            </div>
+
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <!-- Universities -->
                 <a href="{{ route('student.university.show') }}"

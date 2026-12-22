@@ -11,41 +11,43 @@ class StoreScholarshipAwardRequest extends FormRequest
     public function authorize(): bool
     {
         $user = Auth::user();
-        
+
+        if (! $user) {
+            return false;
+        }
+
         $studentIds = $this->input('student_ids', []);
-        
-        foreach ($studentIds as $studentId) {
-            $student = Student::with('user')->find($studentId);
-            
-            if (!$student) {
-                continue;
-            }
-            
-            if ($user->role === 'university_admin' && $student->user->university_id !== $user->university_id) {
-                return false;
-            }
-            
-            if (in_array($user->role, ['department_admin', 'staff_admin']) && $student->user->department_id !== $user->department_id) {
-                return false;
+
+        if (is_array($studentIds) && $studentIds !== []) {
+            $students = Student::with('user')->whereIn('id', $studentIds)->get();
+
+            foreach ($students as $student) {
+                if ($user->role === 'university_admin' && $student->user?->university_id !== $user->university_id) {
+                    return false;
+                }
+
+                if ($user->hasRole(['department_admin', 'staff_admin']) && $student->user?->department_id !== $user->department_id) {
+                    return false;
+                }
             }
         }
-        
+
         return true;
     }
 
     public function rules(): array
     {
         return [
-            'student_ids' => 'required|array|min:1',
-            'student_ids.*' => 'required|exists:students,id',
-            'scholarship_ids' => 'required|array|min:1',
-            'scholarship_ids.*' => 'exists:scholarships,id',
-            'grant_date' => 'required|date',
-            'end_date' => 'nullable|date|after_or_equal:grant_date',
-            'reference' => 'nullable|string|max:255',
+            'student_ids' => ['required', 'array', 'min:1'],
+            'student_ids.*' => ['required', 'exists:students,id'],
+            'scholarship_ids' => ['required', 'array', 'min:1'],
+            'scholarship_ids.*' => ['exists:scholarships,id'],
+            'grant_date' => ['required', 'date'],
+            'end_date' => ['nullable', 'date', 'after_or_equal:grant_date'],
+            'reference' => ['nullable', 'string', 'max:255'],
         ];
     }
-    
+
     public function messages(): array
     {
         return [

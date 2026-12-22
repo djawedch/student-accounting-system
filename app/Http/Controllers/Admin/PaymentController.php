@@ -2,17 +2,24 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Payments\RecordPaymentAction;
+use App\Actions\Payments\UpdatePaymentAction;
 use App\Filters\PaymentFilter;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\Payment\{StorePaymentRequest, UpdatePaymentRequest};
-use App\Models\{Invoice, Payment, AuditLog};
+use App\Http\Requests\Admin\Payment\StorePaymentRequest;
+use App\Http\Requests\Admin\Payment\UpdatePaymentRequest;
+use App\Models\Invoice;
+use App\Models\Payment;
 use App\Scopes\PaymentRoleScope;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\{Auth, DB};
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class PaymentController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $this->authorize('viewAny', Payment::class);
 
@@ -30,26 +37,26 @@ class PaymentController extends Controller
         return view('admin.payments.index', compact('payments', 'paymentMethods'));
     }
 
-    public function create()
+    public function create(): View
     {
         $this->authorize('create', Payment::class);
 
         $user = Auth::user();
-        $invoices = Invoice::with('student.user', 'fee')
-            ->whereHas('student.user', function ($q) use ($user) {
+        $invoices = Invoice::with('student.user', 'fee', 'payments')
+            ->whereHas('student.user', function ($q) use ($user): void {
                 if ($user->role === 'university_admin') {
                     $q->where('university_id', $user->university_id);
-                } elseif (in_array($user->role, ['department_admin', 'staff_admin'])) {
+                } elseif (in_array($user->role, ['department_admin', 'staff_admin'], true)) {
                     $q->where('department_id', $user->department_id);
                 }
             })
             ->get()
-            ->filter(fn($invoice) => $invoice->remaining_amount > 0);
+            ->filter(fn (Invoice $invoice) => $invoice->remainingAmount() > 0);
 
         return view('admin.payments.create', compact('invoices'));
     }
 
-    public function store(StorePaymentRequest $request)
+    public function store(StorePaymentRequest $request, RecordPaymentAction $action): RedirectResponse
     {
         $this->authorize('create', Payment::class);
 
@@ -57,101 +64,52 @@ class PaymentController extends Controller
 
         $this->authorize('view', $invoice);
 
-        DB::beginTransaction();
-
         try {
-            $payment = Payment::create($request->validated());
-            $invoice->load('payments', 'fee');
-            $totalPaid = $invoice->total_paid;
-            $invoiceAmount = $invoice->fee->amount;
-
-            if ($totalPaid >= $invoiceAmount) {
-                $invoice->status = 'paid';
-            } elseif ($totalPaid > 0) {
-                $invoice->status = 'partially_paid';
-            }
-
-            $invoice->save();
-
-            AuditLog::create([
-                'user_id' => Auth::id(),
-                'event_type' => 'create',
-                'model_type' => 'Payment',
-                'model_id' => $payment->id,
-                'ip_address' => $request->ip(),
-                'user_agent' => $request->userAgent(),
-            ]);
-
-            DB::commit();
+            $payment = $action->execute($request->validated());
 
             return redirect()->route('admin.payments.show', $payment)
                 ->with('success', 'Payment recorded successfully.');
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return back()->with('error', 'Failed to record payment: ' . $e->getMessage())
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Failed to record payment: '.$e->getMessage())
                 ->withInput();
         }
     }
 
-    public function show(Payment $payment)
+    public function show(Payment $payment): View
     {
-        $payment->load('invoice.student.user', 'invoice.fee');
+        $payment->load('invoice.student.user', 'invoice.fee', 'invoice.payments');
 
         $this->authorize('view', $payment);
 
         return view('admin.payments.show', compact('payment'));
     }
 
-    public function edit(Payment $payment)
+    public function edit(Payment $payment): View
     {
-        $payment->load('invoice.student.user', 'invoice.fee');
+        $payment->load('invoice.student.user', 'invoice.fee', 'invoice.payments');
 
         $this->authorize('update', $payment);
 
         return view('admin.payments.edit', compact('payment'));
     }
 
-    public function update(UpdatePaymentRequest $request, Payment $payment)
+    public function update(UpdatePaymentRequest $request, Payment $payment, UpdatePaymentAction $action): RedirectResponse
     {
         $payment->load('invoice.student.user');
 
         $this->authorize('update', $payment);
 
-        DB::beginTransaction();
-
         try {
-            $payment->update($request->validated());
-            $payment->load('invoice.fee', 'invoice.payments');
-            $invoice = $payment->invoice;
-            $totalPaid = $invoice->total_paid;
-            $invoiceAmount = $invoice->fee->amount;
-
-            if ($totalPaid >= $invoiceAmount) {
-                $invoice->status = 'paid';
-            } elseif ($totalPaid > 0) {
-                $invoice->status = 'partially_paid';
-            } else {
-                $invoice->status = 'unpaid';
-            }
-
-            $invoice->save();
-
-            AuditLog::create([
-                'user_id' => Auth::id(),
-                'event_type' => 'update',
-                'model_type' => 'Payment',
-                'model_id' => $payment->id,
-                'ip_address' => $request->ip(),
-                'user_agent' => $request->userAgent(),
-            ]);
-
-            DB::commit();
+            $action->execute($payment, $request->validated());
 
             return redirect()->route('admin.payments.show', $payment)
                 ->with('success', 'Payment updated successfully.');
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return back()->with('error', 'Failed to update payment: ' . $e->getMessage())
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Failed to update payment: '.$e->getMessage())
                 ->withInput();
         }
     }

@@ -13,9 +13,13 @@ class UserPolicy
 
     public function view(User $user, User $targetUser): bool
     {
-        if ($user->id === $targetUser->id) return true;
+        if ($user->id === $targetUser->id) {
+            return true;
+        }
 
-        if ($user->role === 'super_admin') return true;
+        if ($user->role === 'super_admin') {
+            return true;
+        }
 
         if ($user->role === 'university_admin') {
             return $targetUser->university_id === $user->university_id;
@@ -27,7 +31,7 @@ class UserPolicy
 
         return false;
     }
-    
+
     public function create(User $user): bool
     {
         return $this->viewAny($user);
@@ -50,9 +54,13 @@ class UserPolicy
 
     protected function canManageUser(User $currentUser, User $targetUser): bool
     {
-        if ($currentUser->id === $targetUser->id) return false;
+        if ($currentUser->id === $targetUser->id) {
+            return false;
+        }
 
-        if ($currentUser->roleRank() <= $targetUser->roleRank()) return false;
+        if ($currentUser->roleRank() <= $targetUser->roleRank()) {
+            return false;
+        }
 
         if ($currentUser->role === 'university_admin') {
             return $targetUser->university_id === $currentUser->university_id;

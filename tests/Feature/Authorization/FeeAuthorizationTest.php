@@ -1,6 +1,7 @@
 <?php
 
-use App\Models\{Department, Fee, Student};
+use App\Models\Fee;
+use App\Models\Student;
 
 // ─── viewAny ────────────────────────────────────────────────────────────────
 
@@ -168,11 +169,11 @@ test('super_admin can create a fee', function () {
 
     // Act
     $response = $this->actingAs($admin)->post(route('admin.fees.store'), [
-        'name'          => 'Test Fee',
+        'name' => 'Test Fee',
         'department_id' => $department->id,
-        'amount'        => 10000,
+        'amount' => 10000,
         'academic_year' => '2024-2025',
-        'description'   => null,
+        'description' => null,
     ]);
 
     // Assert
@@ -187,9 +188,9 @@ test('university_admin can create a fee in their own university', function () {
 
     // Act
     $response = $this->actingAs($admin)->post(route('admin.fees.store'), [
-        'name'          => 'Uni Fee',
+        'name' => 'Uni Fee',
         'department_id' => $department->id,
-        'amount'        => 5000,
+        'amount' => 5000,
         'academic_year' => '2024-2025',
     ]);
 
@@ -206,9 +207,9 @@ test('university_admin cannot create a fee in another university', function () {
 
     // Act
     $response = $this->actingAs($admin)->post(route('admin.fees.store'), [
-        'name'          => 'Hacked Fee',
+        'name' => 'Hacked Fee',
         'department_id' => $department2->id,
-        'amount'        => 5000,
+        'amount' => 5000,
         'academic_year' => '2024-2025',
     ]);
 
@@ -223,9 +224,9 @@ test('department_admin can create a fee in their own department', function () {
 
     // Act
     $response = $this->actingAs($admin)->post(route('admin.fees.store'), [
-        'name'          => 'Dept Fee',
+        'name' => 'Dept Fee',
         'department_id' => $department->id,
-        'amount'        => 3000,
+        'amount' => 3000,
         'academic_year' => '2024-2025',
     ]);
 
@@ -242,9 +243,9 @@ test('department_admin cannot create a fee in another department', function () {
 
     // Act
     $response = $this->actingAs($admin)->post(route('admin.fees.store'), [
-        'name'          => 'Hacked Fee',
+        'name' => 'Hacked Fee',
         'department_id' => $department2->id,
-        'amount'        => 3000,
+        'amount' => 3000,
         'academic_year' => '2024-2025',
     ]);
 
@@ -262,9 +263,9 @@ test('super_admin can update any fee', function () {
 
     // Act
     $response = $this->actingAs($admin)->put(route('admin.fees.update', $fee), [
-        'name'          => 'Updated Fee',
+        'name' => 'Updated Fee',
         'department_id' => $department->id,
-        'amount'        => 15000,
+        'amount' => 15000,
         'academic_year' => '2024-2025',
     ]);
 
@@ -281,9 +282,9 @@ test('university_admin can update fee in their own university', function () {
 
     // Act
     $response = $this->actingAs($admin)->put(route('admin.fees.update', $fee), [
-        'name'          => 'Updated Uni Fee',
+        'name' => 'Updated Uni Fee',
         'department_id' => $department->id,
-        'amount'        => 8000,
+        'amount' => 8000,
         'academic_year' => '2024-2025',
     ]);
 
@@ -301,9 +302,9 @@ test('university_admin cannot update fee from another university', function () {
 
     // Act
     $response = $this->actingAs($admin)->put(route('admin.fees.update', $fee), [
-        'name'          => 'Hacked Fee',
+        'name' => 'Hacked Fee',
         'department_id' => $department2->id,
-        'amount'        => 8000,
+        'amount' => 8000,
         'academic_year' => '2024-2025',
     ]);
 
@@ -319,9 +320,9 @@ test('department_admin can update fee in their own department', function () {
 
     // Act
     $response = $this->actingAs($admin)->put(route('admin.fees.update', $fee), [
-        'name'          => 'Updated Dept Fee',
+        'name' => 'Updated Dept Fee',
         'department_id' => $department->id,
-        'amount'        => 4000,
+        'amount' => 4000,
         'academic_year' => '2024-2025',
     ]);
 
@@ -339,9 +340,9 @@ test('department_admin cannot update fee from another department', function () {
 
     // Act
     $response = $this->actingAs($admin)->put(route('admin.fees.update', $fee), [
-        'name'          => 'Hacked Fee',
+        'name' => 'Hacked Fee',
         'department_id' => $department2->id,
-        'amount'        => 4000,
+        'amount' => 4000,
         'academic_year' => '2024-2025',
     ]);
 
@@ -357,9 +358,9 @@ test('student cannot update a fee', function () {
 
     // Act
     $response = $this->actingAs($student)->put(route('admin.fees.update', $fee), [
-        'name'          => 'Hacked Fee',
+        'name' => 'Hacked Fee',
         'department_id' => $department->id,
-        'amount'        => 4000,
+        'amount' => 4000,
         'academic_year' => '2024-2025',
     ]);
 

@@ -10,7 +10,7 @@ class AuditLog extends Model
 {
     use HasFactory;
 
-    public $timestamps = false; // because we only have created_at
+    public $timestamps = false;
 
     protected $fillable = [
         'user_id',
@@ -22,10 +22,16 @@ class AuditLog extends Model
         'created_at',
     ];
 
-    protected $casts = [
-        'created_at' => 'datetime',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'created_at' => 'datetime',
+        ];
+    }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

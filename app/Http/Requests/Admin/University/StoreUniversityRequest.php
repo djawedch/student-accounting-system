@@ -20,7 +20,7 @@ class StoreUniversityRequest extends FormRequest
                 'string',
                 'max:255',
                 Rule::unique('universities')->where(
-                    fn($query) => $query->where('city', $this->city)
+                    fn ($query) => $query->where('city', $this->city)
                 ),
             ],
             'city' => 'required|string|max:255',

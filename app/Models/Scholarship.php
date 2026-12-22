@@ -16,12 +16,18 @@ class Scholarship extends Model
         'amount',
     ];
 
-    protected $casts = [
-        'amount' => 'decimal:2',
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'amount' => 'decimal:2',
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
+        ];
+    }
 
+    /**
+     * @return HasMany<ScholarshipAward, $this>
+     */
     public function scholarshipAwards(): HasMany
     {
         return $this->hasMany(ScholarshipAward::class);

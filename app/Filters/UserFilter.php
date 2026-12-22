@@ -3,42 +3,26 @@
 namespace App\Filters;
 
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\Request;
 
-class UserFilter
+class UserFilter extends BaseFilter
 {
-    public function __construct(protected Request $request) {}
-
     public function apply(Builder $query): Builder
     {
-        return $query
-            ->when(
-                $this->request->filled('name'),
-                fn($q) =>
+        $query->when(
+            $this->request->filled('name'),
+            function (Builder $q): void {
+                $term = '%'.$this->escapeLike($this->request->input('name')).'%';
                 $q->where(
-                    fn($u) =>
-                    $u->where('first_name', 'like', '%' . $this->request->name . '%')
-                        ->orWhere('last_name', 'like', '%' . $this->request->name . '%')
-                )
-            )
-            ->when(
-                $this->request->filled('email'),
-                fn($q) =>
-                $q->where('email', 'like', '%' . $this->request->email . '%')
-            )
-            ->when(
-                $this->request->filled('role'),
-                fn($q) =>
-                $q->where('role', $this->request->role)
-            )
-            ->when(
-                $this->request->filled('department'),
-                fn($q) =>
-                $q->whereHas(
-                    'department',
-                    fn($d) =>
-                    $d->where('name', 'like', '%' . $this->request->department . '%')
-                )
-            );
+                    fn (Builder $u) => $u->where('first_name', 'like', $term)
+                        ->orWhere('last_name', 'like', $term)
+                );
+            }
+        );
+
+        $this->whereLike($query, 'email', 'email');
+        $this->whereExact($query, 'role', 'role');
+        $this->whereHasLike($query, 'department', 'name', 'department');
+
+        return $query;
     }
 }

@@ -1,6 +1,10 @@
 <?php
 
-use App\Models\{University, Department, Fee, Invoice, Student};
+use App\Models\Department;
+use App\Models\Fee;
+use App\Models\Invoice;
+use App\Models\Student;
+use App\Models\University;
 
 // ─── viewAny ────────────────────────────────────────────────────────────────
 
@@ -49,6 +53,7 @@ function createInvoice(Department $department, University $university): Invoice
     $studentUser = studentUser($department, $university);
     $student = Student::factory()->create(['user_id' => $studentUser->id]);
     $fee = Fee::factory()->create(['department_id' => $department->id]);
+
     return Invoice::factory()->create(['student_id' => $student->id, 'fee_id' => $fee->id]);
 }
 
@@ -190,10 +195,10 @@ test('super_admin can create invoices', function () {
 
     // Act
     $response = $this->actingAs($admin)->post(route('admin.invoices.store'), [
-        'student_ids'  => [$student->id],
-        'fee_ids'      => [$fee->id],
-        'issued_date'  => '2024-01-01',
-        'due_date'     => '2024-02-01',
+        'student_ids' => [$student->id],
+        'fee_ids' => [$fee->id],
+        'issued_date' => '2024-01-01',
+        'due_date' => '2024-02-01',
     ]);
 
     // Assert
@@ -212,10 +217,10 @@ test('university_admin cannot create invoice for student from another university
 
     // Act
     $response = $this->actingAs($admin)->post(route('admin.invoices.store'), [
-        'student_ids'  => [$student->id],
-        'fee_ids'      => [$fee->id],
-        'issued_date'  => '2024-01-01',
-        'due_date'     => '2024-02-01',
+        'student_ids' => [$student->id],
+        'fee_ids' => [$fee->id],
+        'issued_date' => '2024-01-01',
+        'due_date' => '2024-02-01',
     ]);
 
     // Assert
@@ -264,9 +269,9 @@ test('student cannot update an invoice', function () {
 
     // Act
     $response = $this->actingAs($student)->put(route('admin.invoices.update', $invoice), [
-        'status'       => 'paid',
-        'issued_date'  => '2024-01-01',
-        'due_date'     => '2024-02-01',
+        'status' => 'paid',
+        'issued_date' => '2024-01-01',
+        'due_date' => '2024-02-01',
     ]);
 
     // Assert

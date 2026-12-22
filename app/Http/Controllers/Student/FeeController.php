@@ -3,20 +3,21 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
-use App\Models\{User, Fee};
+use App\Models\Fee;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
 class FeeController extends Controller
 {
-    public function index()
+    public function index(): View
     {
-        $user = User::find(Auth::id())->load('student', 'department.fees');
+        $user = Auth::user()->load('student', 'department.fees');
 
-        if (!$user->student) {
+        if (! $user->student) {
             abort(404, 'Student profile not found.');
         }
 
-        if (!$user->department) {
+        if (! $user->department) {
             abort(404, 'Your department is not assigned.');
         }
 
@@ -25,9 +26,9 @@ class FeeController extends Controller
         return view('student.fees.index', compact('fees'));
     }
 
-    public function show(Fee $fee)
+    public function show(Fee $fee): View
     {
-        $user = User::find(Auth::id())->load('department');
+        $user = Auth::user();
 
         if ($fee->department_id !== $user->department_id) {
             abort(403);

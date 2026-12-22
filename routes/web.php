@@ -1,30 +1,26 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\DepartmentController as AdminDepartmentController;
+use App\Http\Controllers\Admin\ExportController;
+use App\Http\Controllers\Admin\FeeController as AdminFeeController;
+use App\Http\Controllers\Admin\InvoiceController as AdminInvoiceController;
+use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
+use App\Http\Controllers\Admin\ScholarshipAwardController as AdminScholarshipAwardController;
+use App\Http\Controllers\Admin\ScholarshipController;
+use App\Http\Controllers\Admin\StudentController;
+use App\Http\Controllers\Admin\UniversityController as AdminUniversityController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\Admin\{
-    AuditLogController,
-    DashboardController as AdminDashboardController,
-    UniversityController as AdminUniversityController,
-    DepartmentController as AdminDepartmentController,
-    ExportController,
-    UserController,
-    StudentController,
-    FeeController as AdminFeeController,
-    InvoiceController as AdminInvoiceController,
-    PaymentController as AdminPaymentController,
-    ScholarshipController,
-    ScholarshipAwardController as AdminScholarshipAwardController
-};
-use App\Http\Controllers\Student\{
-    DashboardController as StudentDashboardController,
-    UniversityController as StudentUniversityController,
-    DepartmentController as StudentDepartmentController,
-    FeeController as StudentFeeController,
-    InvoiceController as StudentInvoiceController,
-    PaymentController as StudentPaymentController,
-    ScholarshipAwardController as StudentScholarshipAwardController
-};
+use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
+use App\Http\Controllers\Student\DepartmentController as StudentDepartmentController;
+use App\Http\Controllers\Student\FeeController as StudentFeeController;
+use App\Http\Controllers\Student\InvoiceController as StudentInvoiceController;
+use App\Http\Controllers\Student\PaymentController as StudentPaymentController;
+use App\Http\Controllers\Student\ScholarshipAwardController as StudentScholarshipAwardController;
+use App\Http\Controllers\Student\UniversityController as StudentUniversityController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
@@ -71,4 +67,4 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')
     Route::get('scholarship-awards/{award}', [StudentScholarshipAwardController::class, 'show'])->name('scholarship-awards.show');
 });
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';

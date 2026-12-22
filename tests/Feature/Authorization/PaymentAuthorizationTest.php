@@ -1,6 +1,11 @@
 <?php
 
-use App\Models\{University, Department, Fee, Invoice, Payment, Student};
+use App\Models\Department;
+use App\Models\Fee;
+use App\Models\Invoice;
+use App\Models\Payment;
+use App\Models\Student;
+use App\Models\University;
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -10,6 +15,7 @@ function createPayment(Department $department, University $university): Payment
     $student = Student::factory()->create(['user_id' => $studentUser->id]);
     $fee = Fee::factory()->create(['department_id' => $department->id]);
     $invoice = Invoice::factory()->create(['student_id' => $student->id, 'fee_id' => $fee->id]);
+
     return Payment::factory()->create(['invoice_id' => $invoice->id]);
 }
 
@@ -189,10 +195,10 @@ test('super_admin can create a payment', function () {
 
     // Act
     $response = $this->actingAs($admin)->post(route('admin.payments.store'), [
-        'invoice_id'     => $invoice->id,
-        'amount'         => 1000,
+        'invoice_id' => $invoice->id,
+        'amount' => 1000,
         'payment_method' => 'cash',
-        'payment_date'   => '2024-01-15',
+        'payment_date' => '2024-01-15',
     ]);
 
     // Assert
@@ -212,10 +218,10 @@ test('university_admin cannot create payment for invoice from another university
 
     // Act
     $response = $this->actingAs($admin)->post(route('admin.payments.store'), [
-        'invoice_id'     => $invoice->id,
-        'amount'         => 1000,
+        'invoice_id' => $invoice->id,
+        'amount' => 1000,
         'payment_method' => 'cash',
-        'payment_date'   => '2024-01-15',
+        'payment_date' => '2024-01-15',
     ]);
 
     // Assert
@@ -229,12 +235,13 @@ test('super_admin can update any payment', function () {
     $admin = superAdmin();
     [$university, $department] = createUniWithDept();
     $payment = createPayment($department, $university);
+    $payment->invoice->fee->update(['amount' => 5000]);
 
     // Act
     $response = $this->actingAs($admin)->put(route('admin.payments.update', $payment), [
-        'amount'         => 2000,
+        'amount' => 2000,
         'payment_method' => 'bank_transfer',
-        'payment_date'   => '2024-01-20',
+        'payment_date' => '2024-01-20',
     ]);
 
     // Assert
@@ -251,9 +258,9 @@ test('university_admin cannot update payment from another university', function 
 
     // Act
     $response = $this->actingAs($admin)->put(route('admin.payments.update', $payment), [
-        'amount'         => 2000,
+        'amount' => 2000,
         'payment_method' => 'bank_transfer',
-        'payment_date'   => '2024-01-20',
+        'payment_date' => '2024-01-20',
     ]);
 
     // Assert
@@ -268,9 +275,9 @@ test('student cannot update a payment', function () {
 
     // Act
     $response = $this->actingAs($student)->put(route('admin.payments.update', $payment), [
-        'amount'         => 2000,
+        'amount' => 2000,
         'payment_method' => 'cash',
-        'payment_date'   => '2024-01-20',
+        'payment_date' => '2024-01-20',
     ]);
 
     // Assert

@@ -1,8 +1,11 @@
 <?php
+
 namespace Database\Seeders;
 
+use App\Models\Fee;
+use App\Models\Invoice;
+use App\Models\Student;
 use Illuminate\Database\Seeder;
-use App\Models\{Student, Fee, Invoice};
 
 class InvoiceSeeder extends Seeder
 {
@@ -15,7 +18,7 @@ class InvoiceSeeder extends Seeder
                 foreach ($fees->random(min(3, $fees->count())) as $fee) {
                     Invoice::factory()->create([
                         'student_id' => $student->id,
-                        'fee_id'     => $fee->id,
+                        'fee_id' => $fee->id,
                     ]);
                 }
             }

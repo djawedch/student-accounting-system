@@ -2,13 +2,14 @@
 
 namespace App\Policies;
 
-use App\Models\{User, Invoice};
+use App\Models\Invoice;
+use App\Models\User;
 
 class InvoicePolicy
 {
     public function viewAny(User $user): bool
     {
-        return in_array($user->role, ['super_admin', 'university_admin', 'department_admin', 'staff_admin']);
+        return $user->hasRole(['super_admin', 'university_admin', 'department_admin', 'staff_admin']);
     }
 
     public function view(User $user, Invoice $invoice): bool
@@ -33,9 +34,9 @@ class InvoicePolicy
 
     protected function canAccessInvoice(User $user, Invoice $invoice): bool
     {
-        $student = $invoice->student;
+        $studentUser = $invoice->student?->user;
 
-        if (!$student) {
+        if (! $studentUser) {
             return false;
         }
 
@@ -44,11 +45,11 @@ class InvoicePolicy
         }
 
         if ($user->role === 'university_admin') {
-            return $student->user->university_id === $user->university_id;
+            return $studentUser->university_id === $user->university_id;
         }
 
-        if (in_array($user->role, ['department_admin', 'staff_admin'])) {
-            return $student->user->department_id === $user->department_id;
+        if ($user->hasRole(['department_admin', 'staff_admin'])) {
+            return $studentUser->department_id === $user->department_id;
         }
 
         return false;

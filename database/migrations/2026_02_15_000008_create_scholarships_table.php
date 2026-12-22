@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->text('description')->nullable();
-            $table->decimal('amount', 10, 2);
+            $table->decimal('amount', 12, 2);
             $table->timestamps();
         });
     }

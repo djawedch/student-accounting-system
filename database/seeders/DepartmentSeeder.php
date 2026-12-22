@@ -1,8 +1,10 @@
 <?php
+
 namespace Database\Seeders;
 
+use App\Models\Department;
+use App\Models\University;
 use Illuminate\Database\Seeder;
-use App\Models\{University, Department};
 
 class DepartmentSeeder extends Seeder
 {
@@ -36,9 +38,9 @@ class DepartmentSeeder extends Seeder
             foreach ($selected as $name) {
                 Department::create([
                     'university_id' => $university->id,
-                    'name'          => $name,
-                    'created_at'    => now(),
-                    'updated_at'    => now(),
+                    'name' => $name,
+                    'created_at' => now(),
+                    'updated_at' => now(),
                 ]);
             }
         });

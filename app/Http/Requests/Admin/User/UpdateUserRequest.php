@@ -11,7 +11,7 @@ class UpdateUserRequest extends BaseUserRequest
         $userId = $this->route('user')->id;
 
         return array_merge($this->commonRules(), [
-            'email'    => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($userId)],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($userId)],
             'password' => 'nullable|string|min:8|confirmed',
         ]);
     }

@@ -2,13 +2,14 @@
 
 namespace App\Policies;
 
-use App\Models\{User, Payment};
+use App\Models\Payment;
+use App\Models\User;
 
 class PaymentPolicy
 {
     public function viewAny(User $user): bool
     {
-        return in_array($user->role, ['super_admin', 'university_admin', 'department_admin', 'staff_admin']);
+        return $user->hasRole(['super_admin', 'university_admin', 'department_admin', 'staff_admin']);
     }
 
     public function view(User $user, Payment $payment): bool
@@ -33,15 +34,9 @@ class PaymentPolicy
 
     protected function canAccessPayment(User $user, Payment $payment): bool
     {
-        $invoice = $payment->invoice;
+        $studentUser = $payment->invoice?->student?->user;
 
-        if (!$invoice) {
-            return false;
-        }
-
-        $student = $invoice->student;
-
-        if (!$student) {
+        if (! $studentUser) {
             return false;
         }
 
@@ -50,11 +45,11 @@ class PaymentPolicy
         }
 
         if ($user->role === 'university_admin') {
-            return $student->user->university_id === $user->university_id;
+            return $studentUser->university_id === $user->university_id;
         }
 
-        if (in_array($user->role, ['department_admin', 'staff_admin'])) {
-            return $student->user->department_id === $user->department_id;
+        if ($user->hasRole(['department_admin', 'staff_admin'])) {
+            return $studentUser->department_id === $user->department_id;
         }
 
         return false;

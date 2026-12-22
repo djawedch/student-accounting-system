@@ -3,48 +3,23 @@
 namespace App\Filters;
 
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\Request;
 
-class AuditLogFilter
+class AuditLogFilter extends BaseFilter
 {
-    public function __construct(protected Request $request) {}
-
     public function apply(Builder $query): Builder
     {
-        return $query
-            ->when(
-                $this->request->filled('user_id'),
-                fn($q) =>
-                $q->where('user_id', $this->request->user_id)
-            )
-            ->when(
-                $this->request->filled('event_type'),
-                fn($q) =>
-                $q->where('event_type', $this->request->event_type)
-            )
-            ->when(
-                $this->request->filled('model_type'),
-                fn($q) =>
-                $q->where('model_type', $this->request->model_type)
-            )
-            ->when(
-                $this->request->filled('role'),
-                fn($q) =>
-                $q->whereHas(
-                    'user',
-                    fn($u) =>
-                    $u->where('role', $this->request->role)
-                )
-            )
-            ->when(
-                $this->request->filled('date_from'),
-                fn($q) =>
-                $q->whereDate('created_at', '>=', $this->request->date_from)
-            )
-            ->when(
-                $this->request->filled('date_to'),
-                fn($q) =>
-                $q->whereDate('created_at', '<=', $this->request->date_to)
-            );
+        $this->whereExact($query, 'user_id', 'user_id');
+        $this->whereExact($query, 'event_type', 'event_type');
+        $this->whereExact($query, 'model_type', 'model_type');
+
+        $query->when(
+            $this->request->filled('role'),
+            fn (Builder $q) => $q->whereHas('user', fn (Builder $u) => $u->where('role', $this->request->input('role')))
+        );
+
+        $this->whereDateFrom($query, 'created_at', 'date_from');
+        $this->whereDateTo($query, 'created_at', 'date_to');
+
+        return $query;
     }
 }

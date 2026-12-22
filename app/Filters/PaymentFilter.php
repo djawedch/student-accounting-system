@@ -3,59 +3,34 @@
 namespace App\Filters;
 
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\Request;
 
-class PaymentFilter
+class PaymentFilter extends BaseFilter
 {
-    public function __construct(protected Request $request) {}
-
     public function apply(Builder $query): Builder
     {
-        return $query
-            ->when(
-                $this->request->filled('student'),
-                fn($q) =>
+        $query->when(
+            $this->request->filled('student'),
+            function (Builder $q): void {
+                $term = '%'.$this->escapeLike($this->request->input('student')).'%';
                 $q->whereHas(
                     'invoice.student.user',
-                    fn($u) =>
-                    $u->where('first_name', 'like', '%' . $this->request->student . '%')
-                        ->orWhere('last_name', 'like', '%' . $this->request->student . '%')
-                )
-            )
-            ->when(
-                $this->request->filled('invoice_id'),
-                fn($q) =>
-                $q->where('invoice_id', $this->request->invoice_id)
-            )
-            ->when(
-                $this->request->filled('payment_method'),
-                fn($q) =>
-                $q->where('payment_method', $this->request->payment_method)
-            )
-            ->when(
-                $this->request->filled('amount_min'),
-                fn($q) =>
-                $q->where('amount', '>=', $this->request->amount_min)
-            )
-            ->when(
-                $this->request->filled('amount_max'),
-                fn($q) =>
-                $q->where('amount', '<=', $this->request->amount_max)
-            )
-            ->when(
-                $this->request->filled('date_from'),
-                fn($q) =>
-                $q->whereDate('payment_date', '>=', $this->request->date_from)
-            )
-            ->when(
-                $this->request->filled('date_to'),
-                fn($q) =>
-                $q->whereDate('payment_date', '<=', $this->request->date_to)
-            )
-            ->when(
-                $this->request->filled('reference'),
-                fn($q) =>
-                $q->where('reference', 'like', '%' . $this->request->reference . '%')
-            );
+                    fn (Builder $u) => $u->where('first_name', 'like', $term)
+                        ->orWhere('last_name', 'like', $term)
+                );
+            }
+        );
+
+        $this->whereExact($query, 'invoice_id', 'invoice_id');
+        $this->whereExact($query, 'payment_method', 'payment_method');
+
+        $query
+            ->when($this->request->filled('amount_min'), fn (Builder $q) => $q->where('amount', '>=', $this->request->input('amount_min')))
+            ->when($this->request->filled('amount_max'), fn (Builder $q) => $q->where('amount', '<=', $this->request->input('amount_max')));
+
+        $this->whereDateFrom($query, 'payment_date', 'date_from');
+        $this->whereDateTo($query, 'payment_date', 'date_to');
+        $this->whereLike($query, 'reference', 'reference');
+
+        return $query;
     }
 }

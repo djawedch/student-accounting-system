@@ -1,97 +1,135 @@
-# ROLES & PERMISSIONS:
+# ROLES & PERMISSIONS
 
-## UniversityController:
+## Overview
 
-- **super_admin** → full CRUD (create, read, update, delete) on any university. Delete allowed ONLY if university has ZERO departments.
-- **university_admin** → read only on all universities, plus update access only on the university they belong to (no create/delete).
-- **department_admin** → read only on all universities, no write actions.
-- **staff_admin** → read only on all universities, no write actions.
-- **student** → can view the details of the university they belong to (via Auth::user()->university_id). The show method loads the university with its departments. Read only access; no create, update, or delete actions.
+StudiFi enforces a **5-tier hierarchical Role-Based Access Control (RBAC)** model across route middleware (`CheckRole`), request authorization (`FormRequest::authorize()`), query scopes (`BaseRoleScope`), and model policies (`app/Policies/`):
 
-## DepartmentController:
+| Role | Rank | Scope |
+| :--- | :---: | :--- |
+| `super_admin` | 4 | Global (unrestricted across all universities and departments) |
+| `university_admin` | 3 | Single university (`university_id`) |
+| `department_admin` | 2 | Single department (`department_id`) |
+| `staff_admin` | 1 | Single department (`department_id`) |
+| `student` | 0 | Own profile and financial records only (read-only) |
 
-- **super_admin** → full CRUD (create, read, update, delete) on any department, can assign to any university. Delete only allowed if no associated users or fees (controller level check).
-- **university_admin** → read all departments, plus create departments (only for their own university), update departments that belong to their university, delete departments that belong to their university (if no users/fees). Cannot create/update/delete departments of other universities.
-- **department_admin** → read all departments, plus update access only on the department they belong to (name only, cannot change university). No create, no delete.
-- **staff_admin** → read only on all departments, no write actions.
-- **student** → can view the details of the department they belong to (via Auth::user()->department_id). The show method loads the department with its associated university and fees. Read only access; no create, update, or delete actions.
+---
 
-## UserController:
+## UniversityController
 
-- **super_admin** → full CRUD except delete (create, read, update, toggle status) on any admin user. Cannot delete users (only deactivate via toggleStatus). Can create/update users with any role lower than super_admin (i.e., university_admin, department_admin, staff_admin). Can view all admin users. Cannot manage themselves (update/toggle self blocked by policy). Can assign any university/department.
-- **university_admin** → can list, view, create, update, and toggle status only for users who belong to the same university and have a strictly lower role rank (department_admin, staff_admin). Cannot manage themselves, cannot manage super_admin or other university_admins. When creating a user, role choices are limited to ranks lower than university_admin (department_admin, staff_admin). Student creation is not allowed here; students must be created via StudentController. University selection is fixed to their own university; department choices are limited to departments within their university.
-- **department_admin** → can list, view, create, update, and toggle status only for users who belong to the same department and have a strictly lower role rank (staff_admin). Cannot manage themselves, cannot manage users of equal or higher rank (including other department_admins). When creating a user, role choices are limited to ranks lower than department_admin (staff_admin). Student creation is not allowed here; students must be created via StudentController. Department selection is fixed to their own department; university is auto assigned from that department.
-- **staff_admin** → NO ACCESS to UserController at all. Cannot list, view, create, update, delete, or toggle status any user.
-- **student** → no access to this controller at all (policy viewAny excludes student, and controller is inside admin group). Students are managed via a separate StudentController.
+- **`super_admin`** → Full CRUD (`create`, `read`, `update`, `delete`) on any university. Deletion is permitted **only** if the university has zero associated departments.
+- **`university_admin`** → Read-only on all universities, plus `update` access only on the university they belong to (no `create` or `delete`).
+- **`department_admin`** → Read-only on all universities; no write actions.
+- **`staff_admin`** → Read-only on all universities; no write actions.
+- **`student`** → Can view the details of the university they belong to (via `Auth::user()->university_id` on `student.university.show`), eager-loading its departments. Read-only access; no write actions.
 
-## StudentController:
+---
 
-- **super_admin** → full CRUD except delete (create, read, update, toggleStatus) on any student. Can assign student to any university and any department. Can toggle student active/inactive status. All student operations allowed without hierarchical restrictions.
-- **university_admin** → can list, view, create, update, and toggle status only for students who belong to the same university (matching user.university_id). When creating a student, university selection is fixed to their own university; department choices are limited to departments within that university. Cannot manage students of other universities.
-- **department_admin** → can list, view, create, update, and toggle status only for students who belong to the same department (matching user.department_id). When creating a student, department selection is fixed to their own department; university is auto assigned from that department. Cannot manage students of other departments.
-- **staff_admin** → can list, view, create, update, and toggle status only for students who belong to the same department (matching user.department_id). When creating a student, department selection is fixed to their own department; university is auto assigned from that department. Cannot manage students of other departments. (Same scope as department_admin for students, because both have department_id and policy canManageUser uses same rule for both.)
-- **student** → no access to this controller at all (policy viewAny excludes student role, and controller is inside admin group).
+## DepartmentController
 
-## FeeController:
+- **`super_admin`** → Full CRUD (`create`, `read`, `update`, `delete`) on any department and can assign it to any university. Deletion is permitted **only** if no users or fees are associated with the department.
+- **`university_admin`** → Can read all departments, create departments within their own university, and update or delete departments belonging to their own university (if no users/fees are attached). Cannot modify departments of other universities.
+- **`department_admin`** → Can read all departments and update only the department they belong to (name only; cannot reassign university). Cannot create or delete departments.
+- **`staff_admin`** → Read-only on all departments; no write actions.
+- **`student`** → Can view the details of the department they belong to (via `Auth::user()->department_id` on `student.department.show`), eager-loading its university and fees. Read-only access; no write actions.
 
-- **super_admin** → full CRUD (create, read, update, delete) on any fee. Can assign fee to any department. Delete blocked only if fee has associated invoices (controller level check).
-- **university_admin** → can list, view, create, update, and delete fees only for departments belonging to their own university. When creating a fee, department choices are limited to departments within their university. Cannot manage fees of other universities.
-- **department_admin** → can list, view, create, update, and delete fees only for their own department (matching user.department_id). When creating a fee, department selection is fixed to their own department. Cannot manage fees of other departments.
-- **staff_admin** → same as department_admin: can list, view, create, update, and delete fees only for their own department. When creating a fee, department selection is fixed to their own department. Cannot manage fees of other departments.
-- **student** → can list all fees belonging to their own department (via $user->department->fees). Can view details of a specific fee only if that fee belongs to their department (otherwise 403). Read only access; no create, update, or delete actions.
+---
 
-## InvoiceController:
+## UserController
 
-- **super_admin** → full read (list, view) and create invoices for any student and any fee. Can update invoice status, issued date, due date. Cannot delete invoices (policy delete always returns false). Can generate invoices in bulk (multiple students × multiple fees), with duplicate detection. Can view all invoices regardless of university/department.
-- **university_admin** → can list, view, create, and update invoices only for students and fees belonging to their own university. When creating invoices, the request authorisation validates that all selected students have university_id matching the admin’s university, and all selected fees belong to departments within that university. Cannot delete invoices. Cannot access invoices of other universities.
-- **department_admin** → can list, view, create, and update invoices only for students and fees belonging to their own department. When creating invoices, the request authorisation validates that all selected students have department_id matching the admin’s department, and all selected fees belong to that same department. Cannot delete invoices. Cannot access invoices of other departments.
-- **staff_admin** → same as department_admin: can list, view, create, and update invoices only for students and fees belonging to their own department. When creating invoices, the request authorisation validates that all selected students have department_id matching the admin’s department, and all selected fees belong to that same department. Cannot delete invoices. Cannot access invoices of other departments.
-- **student** → can list all invoices associated with their own student profile (via $user->student->invoices). Can view details of a specific invoice only if the invoice belongs to them ($invoice->student_id === $user->student->id). Read only access; no create, update, or delete actions.
+- **`super_admin`** → Full CRUD except deletion (`create`, `read`, `update`, `toggleStatus`) on any admin user (`university_admin`, `department_admin`, `staff_admin`). Users cannot be deleted—only deactivated via `toggleStatus`. Cannot update or toggle their own account. Can assign any university or department.
+- **`university_admin`** → Can list, view, create, update, and toggle status only for users within their own university who hold a strictly lower role rank (`department_admin`, `staff_admin`). Cannot manage themselves, `super_admin`, or other `university_admin` accounts. University selection is fixed to their own university, and department choices are restricted to that university. Student accounts must be managed via `StudentController`.
+- **`department_admin`** → Can list, view, create, update, and toggle status only for users within their own department who hold a strictly lower role rank (`staff_admin`). Cannot manage themselves or users of equal/higher rank. Department selection is fixed to their own department, and `university_id` is assigned automatically.
+- **`staff_admin`** → **No access** to `UserController` (blocked by `UserPolicy::viewAny`).
+- **`student`** → **No access** to `UserController` (blocked by admin middleware and `UserPolicy`).
 
-## PaymentController:
+---
 
-- **super_admin** → full read (list, view) and create payments for any invoice. Can update payment amount, method, reference, and date. Cannot delete payments (policy delete always returns false). Can view all payments regardless of university/department. When creating a payment, can select any invoice with remaining balance.
-- **university_admin** → can list, view, create, and update payments only for invoices belonging to students within their own university (matching student.user.university_id). When creating a payment, the request authorisation validates that the selected invoice’s student belongs to their university. Cannot delete payments. Cannot access payments for other universities.
-- **department_admin** → can list, view, create, and update payments only for invoices belonging to students within their own department (matching student.user.department_id). When creating a payment, the request authorisation validates that the selected invoice’s student belongs to their department. Cannot delete payments. Cannot access payments for other departments.
-- **staff_admin** → same as department_admin: can list, view, create, and update payments only for invoices belonging to students within their own department. Cannot delete payments. Cannot access payments for other departments.
-- **student** → can list all payments associated with their own student profile (via collecting payments from their invoices). Can view details of a specific payment only if the payment belongs to one of their own invoices (checks that payment->invoice_id is in their list of invoice IDs). Read only access; no create, update, or delete actions.
+## StudentController
 
-## ScholarshipController:
+- **`super_admin`** → Full CRUD except deletion (`create`, `read`, `update`, `toggleStatus`) on any student across any university and department. Atomically manages both `User` and `Student` records via `CreateStudentAction` and `UpdateStudentAction`.
+- **`university_admin`** → Can list, view, create, update, and toggle status only for students belonging to their own university (`user.university_id`). University selection is locked to their own university, and department choices are restricted to that university. Cross-tenant payloads are rejected in `StoreStudentRequest` / `UpdateStudentRequest`.
+- **`department_admin`** → Can list, view, create, update, and toggle status only for students belonging to their own department (`user.department_id`). Department is locked to their own department, and `university_id` is derived automatically.
+- **`staff_admin`** → Same permissions and department scope as `department_admin` for student management.
+- **`student`** → **No access** to `StudentController` (students view and update their own personal profile via `ProfileController`).
 
-- **super_admin** → full CRUD (create, read, update, delete) on any scholarship. Delete allowed only if the scholarship has not been awarded to any student (controller level check).
-- **university_admin** → read only (list and view scholarships). Cannot create, update, or delete.
-- **department_admin** → read only (list and view scholarships). Cannot create, update, or delete.
-- **staff_admin** → read only (list and view scholarships). Cannot create, update, or delete.
-- **student** → no access to this controller at all (policy viewAny excludes student role, and controller is inside admin group).
+---
 
-## ScholarshipAwardController:
+## FeeController
 
-- **super_admin** → full read (list, view) and create scholarship awards for any student and any scholarship. Can update existing awards (status, dates, reference, etc.). Cannot delete awards (policy delete always returns false). Can create awards in bulk (multiple students × multiple scholarships).
-- **university_admin** → can list, view, create, and update scholarship awards only for students belonging to their own university. When creating awards, the request authorisation validates that all selected students have university_id matching the admin’s university. Cannot delete awards. Cannot access awards for other universities.
-- **department_admin** → can list, view, create, and update scholarship awards only for students belonging to their own department. When creating awards, the request authorisation validates that all selected students have department_id matching the admin’s department. Cannot delete awards. Cannot access awards for other departments.
-- **staff_admin** → can list, view, and create scholarship awards only for students belonging to their own department (same as department_admin for create and view). However, cannot update any award (the UpdateScholarshipAwardRequest authorisation explicitly returns false for staff_admin). Cannot delete awards. Cannot access awards for other departments.
-- **student** → can list all scholarship awards associated with their own student profile (via $user->student->scholarshipAwards). Can view details of a specific award only if the award belongs to them ($award->student_id === $user->student->id). Read only access; no create, update, or delete actions.
+- **`super_admin`** → Full CRUD (`create`, `read`, `update`, `delete`) on any fee across any department. Deletion is blocked if the fee has associated invoices.
+- **`university_admin`** → Can list, view, create, update, and delete fees only for departments belonging to their own university. Cross-university `department_id` payloads are rejected in `StoreFeeRequest` / `UpdateFeeRequest`.
+- **`department_admin`** → Can list, view, create, update, and delete fees only for their own department (`user.department_id`).
+- **`staff_admin`** → Same permissions and department scope as `department_admin` for fee management.
+- **`student`** → Can list all fees belonging to their own department (`student.fees.index`) and view details of a fee within their department (`student.fees.show`, returning `403` otherwise). Read-only access.
 
-## AuditLogController:
+---
 
-- **super_admin** → can list and view any audit log entry, regardless of which user or entity it relates to. Full read access to all audit logs.
-- **university_admin** → can list and view audit log entries only where the associated user (auditLog.user) belongs to their own university (matching university_id). Cannot view logs of other universities or logs where the user is null/unrelated.
-- **department_admin** → no access to this controller at all (policy viewAny excludes department_admin). Cannot list or view audit logs.
-- **staff_admin** → no access to this controller at all (policy viewAny excludes staff_admin). Cannot list or view audit logs.
-- **student** → no access to this controller at all (policy excludes student, controller inside admin group).
+## InvoiceController
 
-## DashboardController:
+- **`super_admin`** → Can list, view, bulk-generate (`BulkGenerateInvoicesAction` across `student_ids × fee_ids` with duplicate detection), and update (`status`, `issued_date`, `due_date`) invoices across all universities and departments. Deletion is permanently disabled (`InvoicePolicy::delete` always returns `false`).
+- **`university_admin`** → Can list, view, bulk-generate, and update invoices only for students and fees belonging to their own university. `StoreInvoiceRequest` validates that all selected students and fees belong to the admin's university. Cannot delete invoices.
+- **`department_admin`** → Can list, view, bulk-generate, and update invoices only for students and fees belonging to their own department. `StoreInvoiceRequest` enforces single-department ownership across all selected students and fees. Cannot delete invoices.
+- **`staff_admin`** → Same permissions and department scope as `department_admin` for invoice management.
+- **`student`** → Can list all invoices linked to their student profile (`student.invoices.index`) and view individual invoices they own (`$invoice->student_id === $user->student->id`). Read-only access.
 
-- **super_admin** → full access to dashboard with unrestricted data. Can see total students, invoices, collections, unpaid/overdue/paid/partially paid invoices, scholarship awards, and additionally total universities and total departments (visible only to super_admin). Payment chart shows all payments across the entire system.
-- **university_admin** → access to dashboard but data is scoped only to their own university. Can see total students, invoices, collections, unpaid/overdue/paid/partially paid invoices, and scholarship awards filtered to their university. Payment chart shows payments only from invoices belonging to their university. Cannot see total universities or total departments (these are nulled).
-- **department_admin** → access to dashboard but data is scoped only to their own department. Can see total students, invoices, collections, unpaid/overdue/paid/partially paid invoices, and scholarship awards filtered to their department. Payment chart shows payments only from invoices belonging to their department. Cannot see total universities or total departments.
-- **staff_admin** → same as department_admin: access to dashboard with data scoped only to their own department. Can see all the same metrics filtered to their department. Payment chart scoped accordingly.
-- **student** → can access their own dashboard, which displays their user information (name, email, etc.). Read only view; no actions for modifying data.
+---
 
-## ExportController:
+## PaymentController
 
-- **super_admin** → can download any single invoice PDF (invoicePdf), any single payment PDF (paymentPdf), export full list of payments as PDF (paymentsListPdf), and export full list of invoices as PDF (invoicesListPdf). No data restrictions.
-- **university_admin** → can download invoice PDF only for invoices belonging to students within their own university (via InvoicePolicy::view). Can download payment PDF only for payments linked to invoices within their own university (via PaymentPolicy::view). Can export payments list PDF scoped to their university (via PaymentRoleScope). Can export invoices list PDF scoped to their university (via InvoiceRoleScope).
-- **department_admin** → can download invoice PDF only for invoices belonging to students within their own department. Can download payment PDF only for payments linked to invoices within their own department. Can export payments list PDF scoped to their department. Can export invoices list PDF scoped to their department.
-- **staff_admin** → same as department_admin: can download invoice PDF and payment PDF only for records within their own department. Can export both payments and invoices lists scoped to their department.
-- **student** → no access to any export method (controller is inside admin group, and policies exclude student role).
+- **`super_admin`** → Can list, view, record (`RecordPaymentAction`), and update (`UpdatePaymentAction`) payments for any eligible invoice. Deletion is permanently disabled (`PaymentPolicy::delete` always returns `false`).
+- **`university_admin`** → Can list, view, record, and update payments only for invoices whose student belongs to their own university (`student.user.university_id`). Cannot delete payments.
+- **`department_admin`** → Can list, view, record, and update payments only for invoices whose student belongs to their own department (`student.user.department_id`). Cannot delete payments.
+- **`staff_admin`** → Same permissions and department scope as `department_admin` for payment management.
+- **`student`** → Can list all payments across their invoices (`student.payments.index`) and view receipts for payments belonging to their own invoices (`student.payments.show`). Read-only access.
+- **Financial Integrity Rules** → Payments cannot exceed the remaining invoice balance (`fee.amount - totalPaid`) and cannot be recorded against `cancelled` invoices. Both rules are enforced atomically with row-level locking (`lockForUpdate()`) inside `RecordPaymentAction` and `UpdatePaymentAction`, which automatically recalculate the parent invoice's status (`partially_paid` / `paid`).
+
+---
+
+## ScholarshipController
+
+- **`super_admin`** → Full CRUD (`create`, `read`, `update`, `delete`) on global scholarship definitions. Deletion is permitted **only** if the scholarship has never been awarded to any student.
+- **`university_admin`** → Read-only (`index`, `show`) on all scholarships; no write actions.
+- **`department_admin`** → Read-only (`index`, `show`) on all scholarships; no write actions.
+- **`staff_admin`** → Read-only (`index`, `show`) on all scholarships; no write actions.
+- **`student`** → **No access** to `ScholarshipController`.
+
+---
+
+## ScholarshipAwardController
+
+- **`super_admin`** → Can list, view, bulk-grant (`GrantScholarshipAwardAction` across `student_ids × scholarship_ids`), and update (`UpdateScholarshipAwardAction`) scholarship awards for any student. Updating an award's status to `paid` automatically populates `paid_at`. Deletion is permanently disabled (`ScholarshipAwardPolicy::delete` always returns `false`).
+- **`university_admin`** → Can list, view, bulk-grant, and update scholarship awards only for students belonging to their own university. Cannot delete awards.
+- **`department_admin`** → Can list, view, bulk-grant, and update scholarship awards only for students belonging to their own department. Cannot delete awards.
+- **`staff_admin`** → Can list, view, and bulk-grant scholarship awards only for students belonging to their own department, **but cannot update existing awards** (`UpdateScholarshipAwardRequest::authorize()` explicitly denies `staff_admin`). Cannot delete awards.
+- **`student`** → Can list all scholarship awards linked to their student profile (`student.scholarship-awards.index`) and view details of awards they own (`$award->student_id === $user->student->id`). Read-only access.
+
+---
+
+## AuditLogController
+
+- **`super_admin`** → Unrestricted read access (`index`, `show`) to all audit log entries across the entire system.
+- **`university_admin`** → Read access (`index`, `show`) limited to audit log entries where the acting user (`auditLog.user`) belongs to their own university (`university_id`). Cannot view logs from other universities or logs without a matching university user.
+- **`department_admin`** → **No access** to `AuditLogController`.
+- **`staff_admin`** → **No access** to `AuditLogController`.
+- **`student`** → **No access** to `AuditLogController`.
+- **Automated Capture** → All `create`, `update`, and `delete` events across the 9 domain models are recorded automatically by `AuditObserver`.
+
+---
+
+## DashboardController
+
+- **`super_admin`** → Full system dashboard via `DashboardMetricsService::forAdmin()`, including global totals for universities, departments, students, invoices (broken down by status), payments collected, scholarship awards, and monthly payment charts.
+- **`university_admin`** → University-scoped dashboard metrics and payment charts (`university_id` filter). System-wide university and department counts are hidden (`null`).
+- **`department_admin`** → Department-scoped dashboard metrics and payment charts (`department_id` filter). System-wide university and department counts are hidden (`null`).
+- **`staff_admin`** → Same department-scoped dashboard metrics and payment charts as `department_admin`.
+- **`student`** → Accesses `Student\DashboardController`, which displays their financial summary (`totalInvoiced`, `totalPaid`, `totalRemaining`, `activeScholarshipsCount`) computed via `DashboardMetricsService::forStudent()`, alongside quick navigation links to their university, department, fees, invoices, payments, and scholarship awards.
+
+---
+
+## ExportController
+
+- **`super_admin`** → Can download any single invoice PDF (`invoicePdf`), any single payment receipt PDF (`paymentPdf`), and full filtered PDF reports for invoices (`invoicesListPdf`) and payments (`paymentsListPdf`).
+- **`university_admin`** → Can download single invoice/payment PDFs and filtered list PDFs scoped strictly to their own university (`InvoicePolicy`, `PaymentPolicy`, `InvoiceRoleScope`, `PaymentRoleScope`).
+- **`department_admin`** → Can download single invoice/payment PDFs and filtered list PDFs scoped strictly to their own department.
+- **`staff_admin`** → Same department-scoped PDF export access as `department_admin`.
+- **`student`** → **No access** to `ExportController`.

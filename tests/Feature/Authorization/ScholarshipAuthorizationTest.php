@@ -136,8 +136,8 @@ test('super_admin can create a scholarship', function () {
 
     // Act
     $response = $this->actingAs($admin)->post(route('admin.scholarships.store'), [
-        'name'        => 'Test Scholarship',
-        'amount'      => 50000,
+        'name' => 'Test Scholarship',
+        'amount' => 50000,
         'description' => 'Test description',
     ]);
 
@@ -153,7 +153,7 @@ test('university_admin cannot create a scholarship', function () {
 
     // Act
     $response = $this->actingAs($admin)->post(route('admin.scholarships.store'), [
-        'name'   => 'Hacked Scholarship',
+        'name' => 'Hacked Scholarship',
         'amount' => 50000,
     ]);
 
@@ -170,7 +170,7 @@ test('super_admin can update any scholarship', function () {
 
     // Act
     $response = $this->actingAs($admin)->put(route('admin.scholarships.update', $scholarship), [
-        'name'   => 'Updated Scholarship',
+        'name' => 'Updated Scholarship',
         'amount' => 60000,
     ]);
 
@@ -187,7 +187,7 @@ test('university_admin cannot update a scholarship', function () {
 
     // Act
     $response = $this->actingAs($admin)->put(route('admin.scholarships.update', $scholarship), [
-        'name'   => 'Hacked Scholarship',
+        'name' => 'Hacked Scholarship',
         'amount' => 60000,
     ]);
 
@@ -203,7 +203,7 @@ test('department_admin cannot update a scholarship', function () {
 
     // Act
     $response = $this->actingAs($admin)->put(route('admin.scholarships.update', $scholarship), [
-        'name'   => 'Hacked Scholarship',
+        'name' => 'Hacked Scholarship',
         'amount' => 60000,
     ]);
 
@@ -219,7 +219,7 @@ test('student cannot update a scholarship', function () {
 
     // Act
     $response = $this->actingAs($student)->put(route('admin.scholarships.update', $scholarship), [
-        'name'   => 'Hacked Scholarship',
+        'name' => 'Hacked Scholarship',
         'amount' => 60000,
     ]);
 

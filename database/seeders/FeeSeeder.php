@@ -2,8 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\Department;
+use App\Models\Fee;
 use Illuminate\Database\Seeder;
-use App\Models\{Department, Fee};
 
 class FeeSeeder extends Seeder
 {
