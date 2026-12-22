@@ -52,7 +52,7 @@ test('super_admin can view any student', function () {
     $student = Student::factory()->create(['user_id' => $studentUser->id]);
 
     // Act
-    $response = $this->actingAs($admin)->get(route('admin.students.show', $student));
+    $response = $this->actingAs($admin)->get(route('admin.students.show', $studentUser));
 
     // Assert
     $response->assertStatus(200);
@@ -66,7 +66,7 @@ test('university_admin can view student in their own university', function () {
     $student = Student::factory()->create(['user_id' => $studentUser->id]);
 
     // Act
-    $response = $this->actingAs($admin)->get(route('admin.students.show', $student));
+    $response = $this->actingAs($admin)->get(route('admin.students.show', $studentUser));
 
     // Assert
     $response->assertStatus(200);
@@ -95,7 +95,7 @@ test('department_admin can view student in their own department', function () {
     $student = Student::factory()->create(['user_id' => $studentUser->id]);
 
     // Act
-    $response = $this->actingAs($admin)->get(route('admin.students.show', $student));
+    $response = $this->actingAs($admin)->get(route('admin.students.show', $studentUser));
 
     // Assert
     $response->assertStatus(200);
